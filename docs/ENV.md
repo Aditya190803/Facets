@@ -48,6 +48,11 @@ Issuer only: `bun run convex:clerk-auth` (reads publishable key).
 2. **Integrations → Convex** → enable integration.
 3. **JWT templates** → template named **`convex`** (matches `applicationID: 'convex'` in `convex/auth.config.ts`).
 4. **Frontend API URL** = value for `CLERK_JWT_ISSUER_DOMAIN` on Convex (e.g. `https://modest-sloth-52.clerk.accounts.dev`).
+5. **Auth strategies** — email only (no phone). Run `bun run clerk:auth-config` to sync dev/prod via API.
+6. **Google OAuth (production)** — Clerk dev uses shared Google credentials; **production requires your own** Web OAuth client in [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
+   - **Authorized JavaScript origins:** `https://facets.adityamer.dev`, `https://clerk.facets.adityamer.dev`
+   - **Authorized redirect URI:** `https://clerk.facets.adityamer.dev/v1/oauth_callback`
+   - Then: `GOOGLE_OAUTH_CLIENT_ID=... GOOGLE_OAUTH_CLIENT_SECRET=... bun run clerk:auth-config`
 
 No OpenCode/Razorpay keys go in Clerk.
 

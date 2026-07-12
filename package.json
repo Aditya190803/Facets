@@ -13,6 +13,7 @@
     "convex:dev": "convex dev",
     "env:clerk": "node scripts/merge-clerk-into-env-local.mjs",
     "env:clerk:prod": "clerk env pull --app app_3Ff8NcoPHzGIjkXQHpcnqZUNK01 --instance prod",
+    "clerk:auth-config": "node scripts/configure-clerk-auth.mjs",
     "convex:clerk-auth": "node scripts/set-convex-clerk-issuer.mjs",
     "convex:env-push": "node scripts/push-convex-env-from-local.mjs",
     "lint": "eslint .",
