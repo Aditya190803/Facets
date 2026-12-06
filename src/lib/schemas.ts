@@ -189,7 +189,7 @@ export function safeParse<T>(schema: z.ZodSchema<T>, data: unknown): T | null {
   if (result.success) {
     return result.data;
   }
-  logger.warn('Schema validation failed:', result.error.errors);
+  logger.warn('Schema validation failed:', result.error.issues);
   return null;
 }
 
