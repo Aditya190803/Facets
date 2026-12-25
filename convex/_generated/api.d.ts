@@ -24,6 +24,7 @@ import type * as lib_cluster from "../lib/cluster.js";
 import type * as lib_env from "../lib/env.js";
 import type * as lib_exa from "../lib/exa.js";
 import type * as lib_externalRatings from "../lib/externalRatings.js";
+import type * as lib_feed from "../lib/feed.js";
 import type * as lib_feedParse from "../lib/feedParse.js";
 import type * as lib_headline from "../lib/headline.js";
 import type * as lib_llm from "../lib/llm.js";
@@ -67,6 +68,7 @@ declare const fullApi: ApiFromModules<{
   "lib/env": typeof lib_env;
   "lib/exa": typeof lib_exa;
   "lib/externalRatings": typeof lib_externalRatings;
+  "lib/feed": typeof lib_feed;
   "lib/feedParse": typeof lib_feedParse;
   "lib/headline": typeof lib_headline;
   "lib/llm": typeof lib_llm;

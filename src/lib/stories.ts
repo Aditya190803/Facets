@@ -3,9 +3,10 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../convex/_generated/api";
+import { selectStories, type FeedFilters } from "../../convex/lib/feed";
 
-/** Feeds are polled every 30 minutes, so a short shared cache absorbs nearly all traffic. */
-const REVALIDATE_SECONDS = 120;
+/** Feeds are polled every 30 minutes, so a shared cache absorbs nearly all traffic. */
+const REVALIDATE_SECONDS = 600;
 
 function client() {
   const url = process.env.NEXT_PUBLIC_CONVEX_URL;
@@ -13,13 +14,13 @@ function client() {
   return new ConvexHttpClient(url);
 }
 
-export type FeedFilters = { topic?: string; country?: string; sort?: "top" | "latest" };
+/** One cached copy of the feed serves every combination of filters. */
+const getFeed = unstable_cache(() => client().query(api.stories.feed, {}), ["stories.feed"], {
+  revalidate: REVALIDATE_SECONDS,
+});
 
-export const getStories = unstable_cache(
-  (filters: FeedFilters, limit: number) => client().query(api.stories.list, { ...filters, limit }),
-  ["stories.list"],
-  { revalidate: REVALIDATE_SECONDS },
-);
+export const getStories = async (filters: FeedFilters, limit: number) =>
+  selectStories(await getFeed(), filters, limit);
 
 export const getBlindspots = unstable_cache(
   (side: "left" | "right" | undefined, limit: number) =>
@@ -46,7 +47,7 @@ export const getStory = cache(
 export const getSitemapStories = unstable_cache(
   () => client().query(api.stories.sitemap, {}),
   ["stories.sitemap"],
-  { revalidate: 3600 },
+  { revalidate: 21600 },
 );
 
 export const getOutlets = unstable_cache(

@@ -27,6 +27,7 @@ export const dueFeeds = internalQuery({
         etag: f.lastEtag,
         lastModified: f.lastModified,
         seen: f.seen ?? [],
+        failing: (f.failCount ?? 0) > 0,
       }));
   },
 });
@@ -79,6 +80,8 @@ export const insertArticles = internalMutation({
   },
   handler: async (ctx, args) => {
     const now = Date.now();
+    const outlet = await ctx.db.get(args.outletId);
+    if (!outlet) return 0;
     let inserted = 0;
     for (const item of args.items) {
       const known =
@@ -97,7 +100,7 @@ export const insertArticles = internalMutation({
         fetchedAt: now,
         ...item,
       });
-      await attachArticle(ctx, articleId, item.title, now);
+      await attachArticle(ctx, articleId, outlet, item.title, now);
       inserted++;
     }
     return inserted;

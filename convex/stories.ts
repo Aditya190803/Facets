@@ -1,15 +1,15 @@
 import { v } from "convex/values";
-import { query, type QueryCtx } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { requireUserId } from "./lib/auth";
+import { selectStories, type StoryCard } from "./lib/feed";
 import { mentionsPhrase } from "./lib/topics";
-import { HOUR_MS } from "./lib/time";
 
-/** Rows scanned for list pages. Bounds the read cost; about two days of news. */
-const SCAN = 200;
-const HALF_LIFE_MS = 12 * HOUR_MS;
+/** Stories in the feed: about two days of news. */
+const FEED_SIZE = 200;
+const NAMES_SHOWN = 4;
 
-export function toCard(s: Doc<"storyClusters">) {
+function toCard(s: Doc<"storyClusters">): StoryCard {
   return {
     id: s._id,
     slug: s.slug,
@@ -21,46 +21,38 @@ export function toCard(s: Doc<"storyClusters">) {
     biasSpread: s.biasSpread ?? {},
     topics: s.topics ?? [],
     countries: s.countries ?? [],
-    blindspotSide: (s.blindspotSide as "left" | "right" | undefined) ?? null,
+    blindspotSide:
+      s.blindspotSide === "left" || s.blindspotSide === "right" ? s.blindspotSide : null,
     blindspotReason: s.blindspotReason ?? null,
-    sources: (s.sources ?? []).map(({ outletId, name, biasLabel }) => ({
-      outletId,
-      name,
-      biasLabel,
-    })),
+    sourceNames: (s.sources ?? []).slice(0, NAMES_SHOWN).map((x) => x.name),
   };
 }
 
-/**
- * Coverage doubles the score as fast as 12 hours of age halves it. Comparing logs keeps
- * the order independent of the current time, so results stay cacheable.
- */
-function rank(s: Doc<"storyClusters">): number {
-  return Math.log2(Math.max(1, s.outletCount ?? 1)) + s.lastUpdatedAt / HALF_LIFE_MS;
-}
-
-function recentMultiSource(ctx: QueryCtx) {
-  return ctx.db
-    .query("storyClusters")
-    .withIndex("by_multi", (q) => q.eq("multiSource", true))
-    .order("desc")
-    .take(SCAN);
-}
-
-export const list = query({
-  args: {
-    topic: v.optional(v.string()),
-    country: v.optional(v.string()),
-    sort: v.optional(v.union(v.literal("top"), v.literal("latest"))),
-    limit: v.optional(v.number()),
+/** Rewrites the feed document that list pages read instead of 200 stories. */
+export const publishFeed = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db
+      .query("storyClusters")
+      .withIndex("by_multi", (q) => q.eq("multiSource", true))
+      .order("desc")
+      .take(FEED_SIZE);
+    const stories = rows.map((s) => ({
+      card: toCard(s),
+      outletIds: (s.sources ?? []).map((x) => x.outletId),
+    }));
+    const existing = await ctx.db.query("feedSnapshot").first();
+    if (existing) await ctx.db.replace(existing._id, { stories });
+    else await ctx.db.insert("feedSnapshot", { stories });
   },
-  handler: async (ctx, args) => {
-    const limit = Math.min(Math.max(1, args.limit ?? 40), 100);
-    let rows = await recentMultiSource(ctx);
-    if (args.topic) rows = rows.filter((s) => s.topics?.includes(args.topic!));
-    if (args.country) rows = rows.filter((s) => s.countries?.includes(args.country!));
-    if (args.sort !== "latest") rows.sort((a, b) => rank(b) - rank(a));
-    return rows.slice(0, limit).map(toCard);
+});
+
+/** The whole feed, newest first. The web app caches it and filters with `selectStories`. */
+export const feed = query({
+  args: {},
+  handler: async (ctx) => {
+    const snapshot = await ctx.db.query("feedSnapshot").first();
+    return snapshot?.stories.map((s) => s.card) ?? [];
   },
 });
 
@@ -91,11 +83,12 @@ export const search = query({
   handler: async (ctx, args) => {
     const q = args.q.trim().slice(0, 200);
     if (q.length < 2) return [];
-    const rows = await ctx.db
-      .query("storyClusters")
-      .withSearchIndex("search_text", (s) => s.search("searchText", q).eq("multiSource", true))
+    const hits = await ctx.db
+      .query("storyIndex")
+      .withSearchIndex("search_headlines", (s) => s.search("headlines", q).eq("multiSource", true))
       .take(Math.min(Math.max(1, args.limit ?? 30), 50));
-    return rows.map(toCard);
+    const stories = await Promise.all(hits.map((h) => ctx.db.get(h.storyId)));
+    return stories.filter((s) => s !== null).map(toCard);
   },
 });
 
@@ -149,9 +142,9 @@ export const getBySlug = query({
     articles.sort((a, b) => b.publishedAt - a.publishedAt);
 
     const related = await ctx.db
-      .query("storyClusters")
-      .withSearchIndex("search_text", (q) =>
-        q.search("searchText", story.canonicalTitle).eq("multiSource", true),
+      .query("storyIndex")
+      .withSearchIndex("search_headlines", (q) =>
+        q.search("headlines", story.canonicalTitle).eq("multiSource", true),
       )
       .take(5);
     return {
@@ -159,9 +152,9 @@ export const getBySlug = query({
       articles,
       biasComparison: story.biasCompareSummary ?? null,
       related: related
-        .filter((r) => r._id !== story._id)
+        .filter((r) => r.storyId !== story._id)
         .slice(0, 4)
-        .map(toCard),
+        .map((r) => ({ slug: r.slug, title: r.title })),
     };
   },
 });
@@ -186,13 +179,15 @@ export const forYou = query({
       const outlet = await ctx.db.get(f.outletId);
       if (outlet) followed.add(outlet.externalId);
     }
-    const rows = (await recentMultiSource(ctx)).filter(
-      (s) =>
-        s.sources?.some((x) => followed.has(x.outletId)) ||
-        topics.some((t) => s.sources?.some((x) => mentionsPhrase(x.title, t.topic))),
-    );
-    rows.sort((a, b) => rank(b) - rank(a));
-    return rows.slice(0, Math.min(Math.max(1, args.limit ?? 30), 60)).map(toCard);
+    const snapshot = await ctx.db.query("feedSnapshot").first();
+    const cards = (snapshot?.stories ?? [])
+      .filter(
+        (s) =>
+          s.outletIds.some((id) => followed.has(id)) ||
+          topics.some((t) => mentionsPhrase(s.card.title, t.topic)),
+      )
+      .map((s) => s.card);
+    return selectStories(cards, {}, Math.min(Math.max(1, args.limit ?? 30), 60));
   },
 });
 
@@ -200,12 +195,12 @@ export const sitemap = query({
   args: {},
   handler: async (ctx) => {
     const rows = await ctx.db
-      .query("storyClusters")
+      .query("storyIndex")
       .withIndex("by_multi", (q) => q.eq("multiSource", true))
       .order("desc")
       .take(1000);
     return rows
-      .filter((s) => (s.outletCount ?? 0) >= 3)
-      .map((s) => ({ slug: s.slug, lastUpdatedAt: s.lastUpdatedAt }));
+      .filter((s) => s.outletCount >= 3)
+      .map((s) => ({ slug: s.slug, lastUpdatedAt: s.updatedAt }));
   },
 });

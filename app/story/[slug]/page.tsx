@@ -180,7 +180,7 @@ export default async function StoryPage({ params }: Props) {
               </h2>
               <ul className="divide-y">
                 {story.related.map((r) => (
-                  <li key={r.id} className="py-3">
+                  <li key={r.slug} className="py-3">
                     <Link
                       href={`/story/${r.slug}`}
                       className="font-display font-semibold leading-snug underline-offset-4 hover:underline"

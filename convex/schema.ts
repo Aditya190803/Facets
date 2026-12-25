@@ -1,15 +1,32 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-/** One entry per outlet covering a story, copied onto the story so lists need no joins. */
+/** One entry per outlet covering a story, copied onto the story so new articles need no joins. */
 export const storySource = v.object({
   outletId: v.string(),
   name: v.string(),
-  domain: v.string(),
   biasLabel: v.string(),
   factuality: v.string(),
+  country: v.optional(v.string()),
   title: v.string(),
-  url: v.string(),
+});
+
+/** What list pages show about a story. */
+export const storyCard = v.object({
+  id: v.id("storyClusters"),
+  slug: v.string(),
+  title: v.string(),
+  firstSeenAt: v.number(),
+  lastUpdatedAt: v.number(),
+  outletCount: v.number(),
+  articleCount: v.number(),
+  biasSpread: v.record(v.string(), v.number()),
+  topics: v.array(v.string()),
+  countries: v.array(v.string()),
+  blindspotSide: v.union(v.literal("left"), v.literal("right"), v.null()),
+  blindspotReason: v.union(v.string(), v.null()),
+  /** The first few outlets, for display. */
+  sourceNames: v.array(v.string()),
 });
 
 export default defineSchema({
@@ -69,9 +86,9 @@ export default defineSchema({
     biasCompareAt: v.optional(v.number()),
     /** Outlet count when the comparison was written; it is redone once coverage grows. */
     biasCompareOutlets: v.optional(v.number()),
+    /** Unused; older rows have it until `maintenance:rebuildStories` clears it. */
     searchText: v.optional(v.string()),
     // Rollup fields, maintained by lib/storyRollup. Optional because older rows lack them.
-    dayKey: v.optional(v.string()),
     multiSource: v.optional(v.boolean()),
     outletCount: v.optional(v.number()),
     articleCount: v.optional(v.number()),
@@ -84,11 +101,35 @@ export default defineSchema({
     .index("by_slug", ["slug"])
     .index("by_lastUpdated", ["lastUpdatedAt"])
     .index("by_multi", ["multiSource", "lastUpdatedAt"])
-    .index("by_blindspot", ["blindspotSide", "lastUpdatedAt"])
-    .searchIndex("search_text", {
-      searchField: "searchText",
-      filterFields: ["dayKey", "multiSource"],
+    .index("by_blindspot", ["blindspotSide", "lastUpdatedAt"]),
+
+  /**
+   * Small copy of each story for search and grouping. Convex bills whole documents, and
+   * these run for every new article.
+   */
+  storyIndex: defineTable({
+    storyId: v.id("storyClusters"),
+    slug: v.string(),
+    title: v.string(),
+    /** Up to 12 headlines, one per line. */
+    headlines: v.string(),
+    day: v.string(),
+    multiSource: v.boolean(),
+    outletCount: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_story", ["storyId"])
+    .index("by_slug", ["slug"])
+    .index("by_multi", ["multiSource", "updatedAt"])
+    .searchIndex("search_headlines", {
+      searchField: "headlines",
+      filterFields: ["day", "multiSource"],
     }),
+
+  /** One document holding every listed story, rewritten after a feed run that changed something. */
+  feedSnapshot: defineTable({
+    stories: v.array(v.object({ card: storyCard, outletIds: v.array(v.string()) })),
+  }),
 
   /** Old slugs of stories that were merged, so shared links keep working. */
   storyRedirects: defineTable({

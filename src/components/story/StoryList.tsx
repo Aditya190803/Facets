@@ -17,7 +17,7 @@ export function StoryMeta({ story }: { story: StoryCard }) {
 }
 
 const names = (story: StoryCard) => {
-  const shown = story.sources.slice(0, 4).map((s) => s.name);
+  const shown = story.sourceNames;
   const rest = story.outletCount - shown.length;
   return shown.join(", ") + (rest > 0 ? ` and ${rest} more` : "");
 };

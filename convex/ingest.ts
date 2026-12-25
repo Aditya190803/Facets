@@ -21,7 +21,7 @@ const INSERT_BATCH = 8;
 const MAX_SEEN = 200;
 
 const hash = (s: string, len: number) => createHash("sha256").update(s).digest("hex").slice(0, len);
-const seenKey = (item: FeedItem) => hash(item.guid, 12);
+const seenKey = (item: FeedItem) => hash(item.guid, 10);
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 type DueFeed = {
@@ -31,6 +31,7 @@ type DueFeed = {
   etag?: string;
   lastModified?: string;
   seen: string[];
+  failing: boolean;
 };
 type Fetched =
   | { status: "unchanged" }
@@ -93,18 +94,22 @@ async function pollFeeds(ctx: ActionCtx) {
       try {
         if (result.status === "rejected") throw result.reason;
         const fetched = result.value;
-        if (fetched.status === "unchanged") {
-          await ctx.runMutation(internal.ingestStore.recordPoll, { feedId: feed.id });
+        const seen = new Set(feed.seen);
+        const fresh =
+          fetched.status === "ok" ? fetched.items.filter((item) => !seen.has(seenKey(item))) : [];
+        if (fetched.status === "unchanged" || !fresh.length) {
+          // Nothing to store, unless a failing feed has just recovered.
+          if (feed.failing) {
+            await ctx.runMutation(internal.ingestStore.recordPoll, { feedId: feed.id });
+          }
           continue;
         }
-        const seen = new Set(feed.seen);
-        const fresh = fetched.items.filter((item) => !seen.has(seenKey(item)));
         inserted += await insertItems(ctx, { feedId: feed.id, outletId: feed.outletId }, fresh);
         await ctx.runMutation(internal.ingestStore.recordPoll, {
           feedId: feed.id,
           etag: fetched.etag,
           lastModified: fetched.lastModified,
-          seen: [...fresh.map(seenKey), ...feed.seen].slice(0, MAX_SEEN),
+          seen: fetched.items.map(seenKey).slice(0, MAX_SEEN),
         });
       } catch (e) {
         failed++;
@@ -180,8 +185,13 @@ export const run = internalAction({
     const startedAt = Date.now();
     const rss = await pollFeeds(ctx);
     const exa = await enrichStories(ctx);
-    const merged: number = await ctx.runMutation(internal.ingestStore.mergeStories, {});
-    const alerts: number = await ctx.runMutation(internal.alerts.matchTopics, { since: startedAt });
+    let merged = 0;
+    let alerts = 0;
+    if (rss.inserted + exa.inserted > 0) {
+      merged = await ctx.runMutation(internal.ingestStore.mergeStories, {});
+      alerts = await ctx.runMutation(internal.alerts.matchTopics, { since: startedAt });
+      await ctx.runMutation(internal.stories.publishFeed, {});
+    }
     const summary = { rss, exa, merged, alerts };
     console.log("ingest", JSON.stringify(summary));
     return summary;

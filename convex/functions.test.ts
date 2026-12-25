@@ -136,9 +136,36 @@ describe("stories", () => {
     await t.mutation(internal.seed.seedOutlets, {});
     await addStory(t, "solo", ["the-hindu"]);
     await addStory(t, "shared", ["the-hindu", "bbc-news"]);
-    const cards = await t.query(api.stories.list, {});
+    await t.mutation(internal.stories.publishFeed, {});
+    const cards = await t.query(api.stories.feed, {});
     expect(cards.map((c) => c.slug)).toEqual(["shared"]);
     expect(cards[0].outletCount).toBe(2);
+  });
+
+  it("groups new articles, keeps counts right, and publishes the feed", async () => {
+    const t = setup();
+    await t.mutation(internal.seed.seedOutlets, {});
+    const feeds = await t.query(internal.ingestStore.feedByOutlet, {
+      externalIds: ["the-hindu", "bbc-news"],
+    });
+    const add = (outlet: string, guid: string, title: string) =>
+      t.mutation(internal.ingestStore.insertArticles, {
+        ...feeds[outlet],
+        items: [{ guid, url: `https://example.com/${guid}`, title, contentHash: guid }],
+      });
+    await add("the-hindu", "1", "Kerala floods displace thousands in Wayanad district");
+    await add("bbc-news", "2", "Thousands displaced as floods hit Kerala's Wayanad");
+    await add("bbc-news", "3", "Wayanad floods: thousands displaced across Kerala");
+    expect(await add("bbc-news", "3", "Wayanad floods: thousands displaced across Kerala")).toBe(0);
+    await t.mutation(internal.stories.publishFeed, {});
+    const [card, ...rest] = await t.query(api.stories.feed, {});
+    expect(rest).toEqual([]);
+    expect(card).toMatchObject({ outletCount: 2, articleCount: 3 });
+    // Rebuilding from the articles must agree with the running totals.
+    const before = await t.run((ctx) => ctx.db.get(card.id));
+    await t.run((ctx) => refreshStory(ctx, card.id));
+    expect(await t.run((ctx) => ctx.db.get(card.id))).toEqual(before);
+    expect(await t.query(api.stories.search, { q: "wayanad" })).toHaveLength(1);
   });
 
   it("prunes old stories with their articles and keeps recent ones", async () => {
@@ -154,8 +181,25 @@ describe("stories", () => {
       stories: (await ctx.db.query("storyClusters").collect()).map((s) => s.slug),
       articles: (await ctx.db.query("articles").collect()).length,
       links: (await ctx.db.query("storyArticles").collect()).length,
+      index: (await ctx.db.query("storyIndex").collect()).length,
     }));
-    expect(left).toEqual({ stories: ["week-old"], articles: 2, links: 2 });
+    expect(left).toEqual({ stories: ["week-old"], articles: 2, links: 2, index: 1 });
+  });
+});
+
+describe("deploying", () => {
+  it("fills an empty database, and leaves a running one alone", async () => {
+    const t = setup();
+    const scheduled = () =>
+      t.run(async (ctx) => (await ctx.db.system.query("_scheduled_functions").collect()).length);
+    vi.useFakeTimers();
+    await t.mutation(internal.maintenance.afterDeploy, {});
+    expect(await t.query(api.outlets.list, {})).not.toHaveLength(0);
+    expect(await scheduled()).toBe(2);
+    await t.mutation(internal.stories.publishFeed, {});
+    await t.mutation(internal.maintenance.afterDeploy, {});
+    expect(await scheduled()).toBe(2);
+    vi.clearAllTimers();
   });
 });
 

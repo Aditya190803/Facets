@@ -8,14 +8,15 @@ Anything named `NEXT_PUBLIC_` is visible to every visitor. Never put a secret in
 
 ## Web app
 
-| Variable                            | Required | Purpose                                                       |
-| ----------------------------------- | -------- | ------------------------------------------------------------- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes      | Clerk sign-in                                                 |
-| `CLERK_SECRET_KEY`                  | Yes      | Clerk sign-in                                                 |
-| `NEXT_PUBLIC_CONVEX_URL`            | Yes      | Backend address, written by `npx convex dev`                  |
-| `NEXT_PUBLIC_SITE_URL`              | Yes      | Public address, used in links, the sitemap and share previews |
-| `NEXT_PUBLIC_CONTACT_EMAIL`         | No       | Contact on the legal page; without it, GitHub issues          |
-| `CONVEX_DEPLOYMENT`                 | Dev only | Which deployment the Convex CLI uses                          |
+| Variable                            | Required   | Purpose                                                                     |
+| ----------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes        | Clerk sign-in                                                               |
+| `CLERK_SECRET_KEY`                  | Yes        | Clerk sign-in                                                               |
+| `NEXT_PUBLIC_CONVEX_URL`            | Yes        | Backend address, written by `npx convex dev`                                |
+| `NEXT_PUBLIC_SITE_URL`              | Yes        | Public address, used in links, the sitemap and share previews               |
+| `NEXT_PUBLIC_CONTACT_EMAIL`         | No         | Contact on the legal page; without it, GitHub issues                        |
+| `CONVEX_DEPLOY_KEY`                 | Production | Lets Vercel deploy Convex with the site. Secret; set it for Production only |
+| `CONVEX_DEPLOYMENT`                 | Dev only   | Which deployment the Convex CLI uses                                        |
 
 ## Backend (Convex)
 

@@ -4,7 +4,7 @@ import type { MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { intEnv } from "./lib/env";
-import { refreshStory } from "./lib/storyRollup";
+import { refreshStory, removeFromIndex } from "./lib/storyRollup";
 import { DAY_MS, dayKey } from "./lib/time";
 
 const STORY_BATCH = 40;
@@ -26,6 +26,7 @@ async function deleteStory(ctx: MutationCtx, story: Doc<"storyClusters">) {
     .withIndex("by_story", (q) => q.eq("storyId", story._id))
     .take(200);
   for (const row of redirects) await ctx.db.delete(row._id);
+  await removeFromIndex(ctx, story._id);
   await ctx.db.delete(story._id);
 }
 
@@ -86,7 +87,23 @@ export const rebuildStories = internalMutation({
       await ctx.scheduler.runAfter(0, internal.maintenance.rebuildStories, {
         cursor: page.continueCursor,
       });
+    } else {
+      await ctx.runMutation(internal.stories.publishFeed, {});
     }
     return { rebuilt: page.page.length, done: page.isDone };
+  },
+});
+
+/**
+ * Runs after every production deploy. Syncs the outlet catalogue, and on a database
+ * without a feed yet, builds one from existing stories and fetches the news.
+ */
+export const afterDeploy = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    await ctx.runMutation(internal.seed.seedOutlets, {});
+    if (await ctx.db.query("feedSnapshot").first()) return;
+    await ctx.scheduler.runAfter(0, internal.maintenance.rebuildStories, {});
+    await ctx.scheduler.runAfter(0, internal.ingest.run, {});
   },
 });
