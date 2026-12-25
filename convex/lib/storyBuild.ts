@@ -1,29 +1,29 @@
-import type { Doc, Id } from '../_generated/dataModel';
-import type { QueryCtx } from '../_generated/server';
-import type { ArticleDto, BiasLabel, OutletDto, StoryDto } from './aggregationTypes';
-import { biasSpreadFromLabels } from './bias';
-import { blindspotFromSpread } from './blindspot';
-import { entitlementsForPlan, normalizePlan } from './entitlements';
+import type { Doc, Id } from "../_generated/dataModel";
+import type { QueryCtx } from "../_generated/server";
+import type { ArticleDto, BiasLabel, OutletDto, StoryDto } from "./aggregationTypes";
+import { biasSpreadFromLabels } from "./bias";
+import { blindspotFromSpread } from "./blindspot";
+import { entitlementsForPlan, normalizePlan } from "./entitlements";
 
-function mapOutlet(row: Doc<'outlets'>): OutletDto {
+function mapOutlet(row: Doc<"outlets">): OutletDto {
   return {
     id: row.externalId,
     name: row.name,
     domain: row.domain,
     biasLabel: row.biasLabel as BiasLabel,
-    factuality: row.factuality as OutletDto['factuality'],
+    factuality: row.factuality as OutletDto["factuality"],
     ownershipCategory: row.ownershipCategory ?? null,
   };
 }
 
 export async function buildStoryDto(
   ctx: QueryCtx,
-  story: Doc<'storyClusters'>,
+  story: Doc<"storyClusters">,
   userId?: string,
 ): Promise<StoryDto | null> {
   const links = await ctx.db
-    .query('storyArticles')
-    .withIndex('by_story', (q) => q.eq('storyId', story._id))
+    .query("storyArticles")
+    .withIndex("by_story", (q) => q.eq("storyId", story._id))
     .collect();
 
   const articleRows: ArticleDto[] = [];
@@ -49,19 +49,19 @@ export async function buildStoryDto(
   }
 
   const biasSpread = biasSpreadFromLabels(biasLabels);
-  let blindspot: StoryDto['blindspot'] = null;
+  let blindspot: StoryDto["blindspot"] = null;
 
   if (userId) {
     const sub = await ctx.db
-      .query('subscriptions')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .query("subscriptions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    const plan = normalizePlan(sub?.status === 'active' ? sub.plan : 'free');
+    const plan = normalizePlan(sub?.status === "active" ? sub.plan : "free");
     const { limits } = entitlementsForPlan(plan);
     if (limits.blindspot) {
       const follows = await ctx.db
-        .query('userFollows')
-        .withIndex('by_user', (q) => q.eq('userId', userId))
+        .query("userFollows")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
         .collect();
       const followLabels: BiasLabel[] = [];
       for (const f of follows) {
@@ -69,8 +69,8 @@ export async function buildStoryDto(
         if (out) followLabels.push(out.biasLabel as BiasLabel);
       }
       const profile = await ctx.db
-        .query('userBiasProfile')
-        .withIndex('by_user', (q) => q.eq('userId', userId))
+        .query("userBiasProfile")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
         .first();
       const insight = blindspotFromSpread(
         followLabels,
@@ -90,7 +90,7 @@ export async function buildStoryDto(
     biasSpread,
     articles: articleRows,
     blindspot,
-    blindspotSide: (story.blindspotSide as 'left' | 'right' | undefined) ?? null,
+    blindspotSide: (story.blindspotSide as "left" | "right" | undefined) ?? null,
     blindspotReason: story.blindspotReason ?? null,
     biasCompareSummary: story.biasCompareSummary ?? null,
   };
@@ -99,10 +99,10 @@ export async function buildStoryDto(
 export async function rankStories(stories: StoryDto[], ctx: QueryCtx, userId?: string) {
   if (!userId) return stories;
   const follows = await ctx.db
-    .query('userFollows')
-    .withIndex('by_user', (q) => q.eq('userId', userId))
+    .query("userFollows")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
     .collect();
-  const outletIds = new Set<Id<'outlets'>>();
+  const outletIds = new Set<Id<"outlets">>();
   for (const f of follows) outletIds.add(f.outletId);
   const externalByInternal = new Map<string, string>();
   for (const oid of outletIds) {

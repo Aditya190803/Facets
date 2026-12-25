@@ -1,11 +1,17 @@
-'use node';
+"use node";
 
-import { v } from 'convex/values';
-import { internalAction } from './_generated/server';
-import { exaSearch } from './lib/exaClient';
-import { outletExternalIdForUrl } from './lib/outletFromUrl';
+import { v } from "convex/values";
+import { internalAction } from "./_generated/server";
+import { exaSearch } from "./lib/exaClient";
+import { outletExternalIdForUrl } from "./lib/outletFromUrl";
 
-const DOMAIN_QUERIES = ['thehindu.com', 'indianexpress.com', 'ndtv.com', 'republicworld.com', 'thewire.in'];
+const DOMAIN_QUERIES = [
+  "thehindu.com",
+  "indianexpress.com",
+  "ndtv.com",
+  "republicworld.com",
+  "thewire.in",
+];
 
 function exaApiKey(): string | undefined {
   return process.env.EXA_API_KEY?.trim() || undefined;
@@ -16,7 +22,10 @@ export const searchCoverageForVerify = internalAction({
   args: { content: v.string(), maxResults: v.optional(v.number()) },
   handler: async (_ctx, args) => {
     const apiKey = exaApiKey();
-    if (!apiKey) return { results: [] as { title: string; url: string; snippet: string; outletId: string | null }[] };
+    if (!apiKey)
+      return {
+        results: [] as { title: string; url: string; snippet: string; outletId: string | null }[],
+      };
 
     const claim = args.content.trim().slice(0, 280);
     const perQuery = Math.min(args.maxResults ?? 6, 8);
@@ -39,12 +48,12 @@ export const searchCoverageForVerify = internalAction({
           results.push({
             title: h.title?.trim() || url,
             url,
-            snippet: (h.summary || h.text || '').slice(0, 500),
+            snippet: (h.summary || h.text || "").slice(0, 500),
             outletId: outletExternalIdForUrl(url),
           });
         }
       } catch (e) {
-        console.warn('verify enrich exa:', e instanceof Error ? e.message : e);
+        console.warn("verify enrich exa:", e instanceof Error ? e.message : e);
       }
       if (results.length >= 24) break;
     }

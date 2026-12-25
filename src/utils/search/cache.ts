@@ -1,7 +1,7 @@
-import { logger } from '@/lib/logger';
-import type { SearchResponse } from '@/types/news';
+import { logger } from "@/lib/logger";
+import type { SearchResponse } from "@/types/news";
 
-const SEARCH_CACHE_KEY = 'verify_news_search_cache';
+const SEARCH_CACHE_KEY = "verify_news_search_cache";
 export const CACHE_EXPIRATION_MS = 1000 * 60 * 60 * 24;
 
 interface CachedSearch {
@@ -22,7 +22,7 @@ export function saveSearchCache(cache: Record<string, CachedSearch>) {
   try {
     localStorage.setItem(SEARCH_CACHE_KEY, JSON.stringify(cache));
   } catch (e) {
-    logger.warn('Failed to save search cache:', e);
+    logger.warn("Failed to save search cache:", e);
   }
 }
 

@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { AuthWelcomeHeader } from '@/components/auth/AuthWelcomeHeader';
+import type { ReactNode } from "react";
+import { AuthWelcomeHeader } from "@/components/auth/AuthWelcomeHeader";
 
 type ClerkAuthCardProps = {
-  mode: 'sign-in' | 'sign-up';
+  mode: "sign-in" | "sign-up";
   children: ReactNode;
 };
 

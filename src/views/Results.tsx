@@ -1,16 +1,16 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
-import Header from '@/components/Header';
-import VerificationResult from '@/components/VerificationResult';
-import { useNews } from '@/context/NewsContext';
-import { fetchVerificationBySlug } from '@/services/aggregation';
-import { VerificationResult as VerificationResultType } from '@/types/news';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
-import { ShareButtons } from '@/components/ui/share-buttons';
-import { SEO } from '@/components/SEO';
-import { SkeletonResultPage } from '@/components/ui/skeleton-loaders';
-import { logger } from '@/lib/logger';
+import { useEffect, useState } from "react";
+import { useSearchParams, useNavigate, useParams } from "react-router-dom";
+import Header from "@/components/Header";
+import VerificationResult from "@/components/VerificationResult";
+import { useNews } from "@/context/NewsContext";
+import { fetchVerificationBySlug } from "@/services/aggregation";
+import { VerificationResult as VerificationResultType } from "@/types/news";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import { ShareButtons } from "@/components/ui/share-buttons";
+import { SEO } from "@/components/SEO";
+import { SkeletonResultPage } from "@/components/ui/skeleton-loaders";
+import { logger } from "@/lib/logger";
 
 const Results = () => {
   const [searchParams] = useSearchParams();
@@ -26,13 +26,13 @@ const Results = () => {
   } = useNews();
   const { slug } = useParams();
 
-  const urlSlug = slug || searchParams.get('slug');
+  const urlSlug = slug || searchParams.get("slug");
   const [loading, setLoading] = useState(!!urlSlug);
   const [fetching, setFetching] = useState(false);
   const [fetchedResult, setFetchedResult] = useState<VerificationResultType | null>(null);
-  const [fetchedQuery, setFetchedQuery] = useState('');
+  const [fetchedQuery, setFetchedQuery] = useState("");
 
-  const query = searchParams.get('q') || fetchedQuery;
+  const query = searchParams.get("q") || fetchedQuery;
 
   useEffect(() => {
     if (!urlSlug) return;
@@ -43,22 +43,22 @@ const Results = () => {
         const data = row?.result?.data;
         if (!data) {
           setFetchedResult(null);
-          setStatus('error');
+          setStatus("error");
           return;
         }
         const parsedResult = data as VerificationResultType;
-        const preview = row.result?.contentPreview ?? parsedResult.explanation ?? '';
+        const preview = row.result?.contentPreview ?? parsedResult.explanation ?? "";
         setFetchedResult(parsedResult);
         setFetchedQuery(preview);
         setSearchQuery(preview);
         setNewsContent(preview);
         setResult(parsedResult);
-        setStatus('verified');
+        setStatus("verified");
       })
       .catch((error) => {
-        logger.error('Error fetching by slug:', error);
+        logger.error("Error fetching by slug:", error);
         setFetchedResult(null);
-        setStatus('error');
+        setStatus("error");
       })
       .finally(() => {
         setLoading(false);
@@ -67,17 +67,23 @@ const Results = () => {
   }, [urlSlug, setResult, setStatus, setSearchQuery, setNewsContent]);
 
   const result = urlSlug ? fetchedResult : contextResult;
-  const status = urlSlug ? (loading ? 'verifying' : fetchedResult ? 'verified' : 'error') : contextStatus;
+  const status = urlSlug
+    ? loading
+      ? "verifying"
+      : fetchedResult
+        ? "verified"
+        : "error"
+    : contextStatus;
 
   useEffect(() => {
-    if (!urlSlug && (!query || (!result && status !== 'verifying'))) {
-      navigate('/', { replace: true });
+    if (!urlSlug && (!query || (!result && status !== "verifying"))) {
+      navigate("/", { replace: true });
     }
   }, [urlSlug, query, result, status, navigate]);
 
   const handleBack = () => {
     resetState();
-    navigate('/', { replace: true });
+    navigate("/", { replace: true });
   };
 
   if (!urlSlug && !query) return null;

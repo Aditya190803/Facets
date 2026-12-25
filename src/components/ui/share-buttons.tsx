@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { Share2, Twitter, Facebook, Linkedin, Link2, QrCode, Check } from 'lucide-react';
-import { Button } from './button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './dialog';
-import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
-import QRCode from 'qrcode';
-import { logger } from '@/lib/logger';
+import { useState } from "react";
+import { Share2, Twitter, Facebook, Linkedin, Link2, QrCode, Check } from "lucide-react";
+import { Button } from "./button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import QRCode from "qrcode";
+import { logger } from "@/lib/logger";
 
 interface ShareButtonsProps {
   url: string;
@@ -17,26 +17,26 @@ interface ShareButtonsProps {
 export const ShareButtons = ({ url, title, description, className }: ShareButtonsProps) => {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
   const [showQR, setShowQR] = useState(false);
   const { toast } = useToast();
 
-  const fullUrl = url.startsWith('http') ? url : `${window.location.origin}${url}`;
+  const fullUrl = url.startsWith("http") ? url : `${window.location.origin}${url}`;
 
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
       toast({
-        title: 'Link Copied',
-        description: 'The link has been copied to your clipboard',
+        title: "Link Copied",
+        description: "The link has been copied to your clipboard",
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast({
-        title: 'Failed to Copy',
-        description: 'Could not copy link to clipboard',
-        variant: 'destructive',
+        title: "Failed to Copy",
+        description: "Could not copy link to clipboard",
+        variant: "destructive",
       });
     }
   };
@@ -47,17 +47,17 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
         width: 300,
         margin: 2,
         color: {
-          dark: '#000000',
-          light: '#ffffff',
+          dark: "#000000",
+          light: "#ffffff",
         },
       });
       setQrCodeUrl(qr);
       setShowQR(true);
     } catch {
       toast({
-        title: 'QR Code Error',
-        description: 'Failed to generate QR code',
-        variant: 'destructive',
+        title: "QR Code Error",
+        description: "Failed to generate QR code",
+        variant: "destructive",
       });
     }
   };
@@ -78,7 +78,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
         });
       } catch {
         // User cancelled share or error occurred
-        logger.info('Share cancelled or failed');
+        logger.info("Share cancelled or failed");
       }
     } else {
       setOpen(true);
@@ -91,7 +91,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
         variant="outline"
         size="sm"
         onClick={handleNativeShare}
-        className={cn('flex items-center gap-2', className)}
+        className={cn("flex items-center gap-2", className)}
       >
         <Share2 className="h-4 w-4" />
         <span className="hidden sm:inline">Share</span>
@@ -101,9 +101,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Share Verification</DialogTitle>
-            <DialogDescription>
-              Share this verification with others
-            </DialogDescription>
+            <DialogDescription>Share this verification with others</DialogDescription>
           </DialogHeader>
 
           {!showQR ? (
@@ -119,7 +117,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
                   <Twitter className="h-6 w-6 text-[#1DA1F2]" />
                   <span className="text-xs">Twitter</span>
                 </a>
-                
+
                 <a
                   href={shareLinks.facebook}
                   target="_blank"
@@ -129,7 +127,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
                   <Facebook className="h-6 w-6 text-[#1877F2]" />
                   <span className="text-xs">Facebook</span>
                 </a>
-                
+
                 <a
                   href={shareLinks.linkedin}
                   target="_blank"
@@ -158,11 +156,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
               </div>
 
               {/* QR Code Button */}
-              <Button
-                onClick={generateQRCode}
-                variant="outline"
-                className="w-full"
-              >
+              <Button onClick={generateQRCode} variant="outline" className="w-full">
                 <QrCode className="h-4 w-4 mr-2" />
                 Generate QR Code
               </Button>
@@ -175,11 +169,7 @@ export const ShareButtons = ({ url, title, description, className }: ShareButton
               <p className="text-sm text-center text-muted-foreground">
                 Scan this code to share the verification
               </p>
-              <Button
-                onClick={() => setShowQR(false)}
-                variant="outline"
-                className="w-full"
-              >
+              <Button onClick={() => setShowQR(false)} variant="outline" className="w-full">
                 Back
               </Button>
             </div>
@@ -197,10 +187,15 @@ interface CompactShareButtonProps {
   className?: string;
 }
 
-export const CompactShareButton = ({ url, title, description, className }: CompactShareButtonProps) => {
+export const CompactShareButton = ({
+  url,
+  title,
+  description,
+  className,
+}: CompactShareButtonProps) => {
   const { toast } = useToast();
-  
-  const fullUrl = url.startsWith('http') ? url : `${window.location.origin}${url}`;
+
+  const fullUrl = url.startsWith("http") ? url : `${window.location.origin}${url}`;
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -211,20 +206,20 @@ export const CompactShareButton = ({ url, title, description, className }: Compa
           url: fullUrl,
         });
       } catch {
-        logger.info('Share cancelled or failed');
+        logger.info("Share cancelled or failed");
       }
     } else {
       try {
         await navigator.clipboard.writeText(fullUrl);
         toast({
-          title: 'Link Copied',
-          description: 'The link has been copied to your clipboard',
+          title: "Link Copied",
+          description: "The link has been copied to your clipboard",
         });
       } catch {
         toast({
-          title: 'Failed to Copy',
-          description: 'Could not copy link to clipboard',
-          variant: 'destructive',
+          title: "Failed to Copy",
+          description: "Could not copy link to clipboard",
+          variant: "destructive",
         });
       }
     }
@@ -235,7 +230,7 @@ export const CompactShareButton = ({ url, title, description, className }: Compa
       variant="ghost"
       size="sm"
       onClick={handleShare}
-      className={cn('h-8 w-8 p-0', className)}
+      className={cn("h-8 w-8 p-0", className)}
       title="Share"
     >
       <Share2 className="h-4 w-4" />

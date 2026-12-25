@@ -1,17 +1,11 @@
-import type { BiasLabel } from './aggregationTypes';
+import type { BiasLabel } from "./aggregationTypes";
+import { BIAS_SCORE } from "./biasScale";
 
-const SCORE: Record<BiasLabel, number> = {
-  left: -2,
-  'center-left': -1,
-  center: 0,
-  'center-right': 1,
-  right: 2,
-  unknown: 0,
-};
+const SCORE = BIAS_SCORE as Record<BiasLabel, number>;
 
 export type BlindspotInsight = {
   message: string;
-  storyHeavySide: 'left' | 'right' | 'balanced';
+  storyHeavySide: "left" | "right" | "balanced";
 };
 
 export function biasCenter(spread: Partial<Record<BiasLabel, number>>): number {
@@ -41,20 +35,20 @@ export function blindspotFromSpread(
 
   if (Math.abs(delta) < 0.6) {
     return {
-      message: 'Coverage on this story aligns with the outlets you follow.',
-      storyHeavySide: 'balanced',
+      message: "Coverage on this story aligns with the outlets you follow.",
+      storyHeavySide: "balanced",
     };
   }
   if (delta > 0) {
     return {
       message:
-        'This story is covered more heavily by center-right and right outlets than your follow list suggests you usually read.',
-      storyHeavySide: 'right',
+        "This story is covered more heavily by center-right and right outlets than your follow list suggests you usually read.",
+      storyHeavySide: "right",
     };
   }
   return {
     message:
-      'This story is covered more heavily by left and center-left outlets than your follow list suggests you usually read.',
-    storyHeavySide: 'left',
+      "This story is covered more heavily by left and center-left outlets than your follow list suggests you usually read.",
+    storyHeavySide: "left",
   };
 }

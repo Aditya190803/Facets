@@ -1,26 +1,26 @@
 /** Lightweight entity hints from headlines (clustering aid). */
 const INDIA_ENTITIES = [
-  'modi',
-  'bjp',
-  'congress',
-  'delhi',
-  'mumbai',
-  'kashmir',
-  'parliament',
-  'supreme court',
-  'election',
-  'lok sabha',
-  'rahul',
-  'gandhi',
-  'india',
-  'pakistan',
-  'china',
-  'rupee',
-  'rbi',
+  "modi",
+  "bjp",
+  "congress",
+  "delhi",
+  "mumbai",
+  "kashmir",
+  "parliament",
+  "supreme court",
+  "election",
+  "lok sabha",
+  "rahul",
+  "gandhi",
+  "india",
+  "pakistan",
+  "china",
+  "rupee",
+  "rbi",
 ];
 
 export function extractEntityTokens(title: string): Set<string> {
-  const norm = title.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+  const norm = title.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
   const words = new Set(norm.split(/\s+/).filter((w) => w.length > 3));
   const entities = new Set<string>();
   for (const e of INDIA_ENTITIES) {

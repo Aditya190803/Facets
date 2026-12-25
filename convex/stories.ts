@@ -1,8 +1,8 @@
-import { v } from 'convex/values';
-import { query } from './_generated/server';
-import { buildStoryDto, rankStories } from './lib/storyBuild';
-import type { StoryDto } from './lib/aggregationTypes';
-import { OUTLET_IDS } from './seedData';
+import { v } from "convex/values";
+import { query } from "./_generated/server";
+import { buildStoryDto, rankStories } from "./lib/storyBuild";
+import type { StoryDto } from "./lib/aggregationTypes";
+import { OUTLET_IDS } from "./seedData";
 
 function coverageScore(s: StoryDto) {
   const outlets = new Set(s.articles.map((x) => x.outletId)).size;
@@ -10,8 +10,8 @@ function coverageScore(s: StoryDto) {
   return outlets * 100 + biasKinds * 40 + s.sourceCount * 10;
 }
 
-const LEFT_LABELS = new Set(['left', 'center-left']);
-const RIGHT_LABELS = new Set(['right', 'center-right']);
+const LEFT_LABELS = new Set(["left", "center-left"]);
+const RIGHT_LABELS = new Set(["right", "center-right"]);
 
 function storyMatchesFilters(
   dto: StoryDto,
@@ -32,7 +32,7 @@ function storyMatchesFilters(
     const b = a.outlet?.biasLabel;
     if (b && LEFT_LABELS.has(b)) left++;
     if (b && RIGHT_LABELS.has(b)) right++;
-    if (args.factualityMin === 'high' && a.outlet?.factuality === 'low') return false;
+    if (args.factualityMin === "high" && a.outlet?.factuality === "low") return false;
     if (args.ownership && a.outlet?.ownershipCategory === args.ownership) hasOwnership = true;
   }
   if (!hasOwnership) return false;
@@ -52,25 +52,35 @@ async function collectStories(
   },
 ) {
   let rows;
-  if (opts.blindspotSide && opts.blindspotSide !== 'all') {
+  if (opts.blindspotSide && opts.blindspotSide !== "all") {
     rows = await ctx.db
-      .query('storyClusters')
-      .withIndex('by_blindspot', (q) => q.eq('blindspotSide', opts.blindspotSide!))
-      .order('desc')
+      .query("storyClusters")
+      .withIndex("by_blindspot", (q) => q.eq("blindspotSide", opts.blindspotSide!))
+      .order("desc")
       .take(opts.limit * 4);
   } else {
-    rows = await ctx.db.query('storyClusters').withIndex('by_lastUpdated').order('desc').take(opts.limit * 4);
+    rows = await ctx.db
+      .query("storyClusters")
+      .withIndex("by_lastUpdated")
+      .order("desc")
+      .take(opts.limit * 4);
   }
 
   const dtos: StoryDto[] = [];
   const q = opts.searchQ?.trim().toLowerCase();
   for (const s of rows) {
-    if (q && s.searchText && !s.searchText.includes(q) && !s.canonicalTitle.toLowerCase().includes(q)) continue;
+    if (
+      q &&
+      s.searchText &&
+      !s.searchText.includes(q) &&
+      !s.canonicalTitle.toLowerCase().includes(q)
+    )
+      continue;
     const dto = await buildStoryDto(ctx, s, opts.userId);
     if (!dto) continue;
     if (!dto.articles.some((a) => OUTLET_IDS.has(a.outletId))) continue;
     if (opts.filters && !storyMatchesFilters(dto, opts.filters)) continue;
-    if (opts.blindspotSide === 'all' && !dto.blindspotSide) continue;
+    if (opts.blindspotSide === "all" && !dto.blindspotSide) continue;
     dtos.push(dto);
     if (dtos.length >= opts.limit) break;
   }
@@ -104,7 +114,8 @@ export const list = query({
       },
     });
     const byCoverage = [...dtos].sort(
-      (a, b) => coverageScore(b) - coverageScore(a) || b.lastUpdatedAt.localeCompare(a.lastUpdatedAt),
+      (a, b) =>
+        coverageScore(b) - coverageScore(a) || b.lastUpdatedAt.localeCompare(a.lastUpdatedAt),
     );
     const ranked = await rankStories(byCoverage, ctx, userId);
     return { stories: ranked, personalized: Boolean(userId) };
@@ -118,13 +129,13 @@ export const blindspotList = query({
   },
   handler: async (ctx, args) => {
     const limit = Math.min(args.limit ?? 30, 80);
-    const side = args.side ?? 'all';
+    const side = args.side ?? "all";
     const identity = await ctx.auth.getUserIdentity();
     const userId = identity?.subject;
     const dtos = await collectStories(ctx, {
       limit,
       userId,
-      blindspotSide: side === 'all' ? 'all' : side,
+      blindspotSide: side === "all" ? "all" : side,
     });
     return { stories: dtos };
   },
@@ -145,8 +156,8 @@ export const getBySlug = query({
     const identity = await ctx.auth.getUserIdentity();
     const userId = identity?.subject;
     const story = await ctx.db
-      .query('storyClusters')
-      .withIndex('by_slug', (q) => q.eq('slug', args.slug))
+      .query("storyClusters")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .first();
     if (!story) return { story: null };
     const dto = await buildStoryDto(ctx, story, userId);
@@ -160,7 +171,10 @@ export const coverageDiet = query({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) return { follows: [], diet: null };
     const userId = identity.subject;
-    const follows = await ctx.db.query('userFollows').withIndex('by_user', (q) => q.eq('userId', userId)).collect();
+    const follows = await ctx.db
+      .query("userFollows")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
     const spread: Record<string, number> = {};
     let n = 0;
     for (const f of follows) {

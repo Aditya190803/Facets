@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 /**
  * Custom hook for debouncing a value
  * @param value - The value to debounce
  * @param delay - Delay in milliseconds (default: 300ms)
  * @returns The debounced value
- * 
+ *
  * @example
  * ```tsx
  * const [searchTerm, setSearchTerm] = useState('');
  * const debouncedSearchTerm = useDebounce(searchTerm, 500);
- * 
+ *
  * useEffect(() => {
  *   if (debouncedSearchTerm) {
  *     performSearch(debouncedSearchTerm);
@@ -38,11 +38,11 @@ export function useDebounce<T>(value: T, delay: number = 300): T {
  * Custom hook for debouncing a callback function
  * The callback will only be executed after the specified delay has passed
  * since the last call
- * 
+ *
  * @param callback - The function to debounce
  * @param delay - Delay in milliseconds (default: 300ms)
  * @returns A debounced version of the callback
- * 
+ *
  * @example
  * ```tsx
  * const debouncedSearch = useDebouncedCallback(
@@ -51,13 +51,13 @@ export function useDebounce<T>(value: T, delay: number = 300): T {
  *   },
  *   500
  * );
- * 
+ *
  * <input onChange={(e) => debouncedSearch(e.target.value)} />
  * ```
  */
 export function useDebouncedCallback<T extends (...args: Parameters<T>) => ReturnType<T>>(
   callback: T,
-  delay: number = 300
+  delay: number = 300,
 ): (...args: Parameters<T>) => void {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const callbackRef = useRef(callback);
@@ -86,7 +86,7 @@ export function useDebouncedCallback<T extends (...args: Parameters<T>) => Retur
         callbackRef.current(...args);
       }, delay);
     },
-    [delay]
+    [delay],
   );
 
   return debouncedCallback;
@@ -95,13 +95,13 @@ export function useDebouncedCallback<T extends (...args: Parameters<T>) => Retur
 /**
  * Custom hook for debouncing with immediate execution option
  * The callback will execute immediately on the first call, then debounce subsequent calls
- * 
+ *
  * @param callback - The function to debounce
  * @param delay - Delay in milliseconds (default: 300ms)
  * @param leading - Execute on leading edge (default: true)
  * @param trailing - Execute on trailing edge (default: true)
  * @returns Object with debounced function and cancel method
- * 
+ *
  * @example
  * ```tsx
  * const { debouncedFn, cancel } = useDebouncedCallbackAdvanced(
@@ -116,7 +116,7 @@ export function useDebouncedCallbackAdvanced<T extends (...args: unknown[]) => u
   callback: T,
   delay: number = 300,
   leading: boolean = false,
-  trailing: boolean = true
+  trailing: boolean = true,
 ): { debouncedFn: (...args: Parameters<T>) => void; cancel: () => void; flush: () => void } {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const callbackRef = useRef(callback);
@@ -153,7 +153,7 @@ export function useDebouncedCallbackAdvanced<T extends (...args: unknown[]) => u
     (...args: Parameters<T>) => {
       const now = Date.now();
       const isFirstCall = lastCallTimeRef.current === null;
-      
+
       lastArgsRef.current = args;
       lastCallTimeRef.current = now;
 
@@ -181,23 +181,20 @@ export function useDebouncedCallbackAdvanced<T extends (...args: unknown[]) => u
         }, delay);
       }
     },
-    [delay, leading, trailing]
+    [delay, leading, trailing],
   );
 
-  return useMemo(
-    () => ({ debouncedFn, cancel, flush }),
-    [debouncedFn, cancel, flush]
-  );
+  return useMemo(() => ({ debouncedFn, cancel, flush }), [debouncedFn, cancel, flush]);
 }
 
 /**
  * Custom hook for throttling a callback function
  * The callback will be executed at most once per delay period
- * 
+ *
  * @param callback - The function to throttle
  * @param delay - Delay in milliseconds (default: 300ms)
  * @returns A throttled version of the callback
- * 
+ *
  * @example
  * ```tsx
  * const throttledScroll = useThrottledCallback(
@@ -206,13 +203,13 @@ export function useDebouncedCallbackAdvanced<T extends (...args: unknown[]) => u
  *   },
  *   100
  * );
- * 
+ *
  * window.addEventListener('scroll', throttledScroll);
  * ```
  */
 export function useThrottledCallback<T extends (...args: unknown[]) => unknown>(
   callback: T,
-  delay: number = 300
+  delay: number = 300,
 ): (...args: Parameters<T>) => void {
   const lastExecutedRef = useRef<number>(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -255,7 +252,7 @@ export function useThrottledCallback<T extends (...args: unknown[]) => unknown>(
         }, delay - timeSinceLastExecution);
       }
     },
-    [delay]
+    [delay],
   );
 
   return throttledCallback;

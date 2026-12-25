@@ -1,5 +1,5 @@
-import { AuthPageLayout } from '@/components/auth/AuthPageLayout';
-import { ClerkAuthEmbed } from '@/components/auth/ClerkAuthEmbed';
+import { AuthPageLayout } from "@/components/auth/AuthPageLayout";
+import { ClerkAuthEmbed } from "@/components/auth/ClerkAuthEmbed";
 
 export default function SignInPage() {
   return (

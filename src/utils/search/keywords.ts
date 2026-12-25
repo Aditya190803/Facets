@@ -1,9 +1,40 @@
 function extractBasicKeywords(content: string): string[] {
   const words = content.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
   const commonWords = new Set([
-    'the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'day', 'get', 'has', 'him', 'his', 'how', 'its', 'may', 'new', 'now', 'old', 'see', 'two', 'who',
+    "the",
+    "and",
+    "for",
+    "are",
+    "but",
+    "not",
+    "you",
+    "all",
+    "can",
+    "had",
+    "her",
+    "was",
+    "one",
+    "our",
+    "out",
+    "day",
+    "get",
+    "has",
+    "him",
+    "his",
+    "how",
+    "its",
+    "may",
+    "new",
+    "now",
+    "old",
+    "see",
+    "two",
+    "who",
   ]);
-  return words.filter((w) => !commonWords.has(w)).filter((w, i, arr) => arr.indexOf(w) === i).slice(0, 10);
+  return words
+    .filter((w) => !commonWords.has(w))
+    .filter((w, i, arr) => arr.indexOf(w) === i)
+    .slice(0, 10);
 }
 
 export async function extractKeywordsWithLLM(content: string): Promise<string[]> {

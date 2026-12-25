@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { toast } from '@/hooks/use-toast';
+import { useEffect } from "react";
+import { toast } from "@/hooks/use-toast";
 
 export function useGlobalToastListener() {
   useEffect(() => {
@@ -12,9 +12,9 @@ export function useGlobalToastListener() {
         });
       }
     }
-    window.addEventListener('show-toast', handleShowToast as EventListener);
+    window.addEventListener("show-toast", handleShowToast as EventListener);
     return () => {
-      window.removeEventListener('show-toast', handleShowToast as EventListener);
+      window.removeEventListener("show-toast", handleShowToast as EventListener);
     };
   }, []);
 }

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { ConvexHttpClient } from 'convex/browser';
-import { api } from '../../convex/_generated/api';
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "../../convex/_generated/api";
 
 let client: ConvexHttpClient | null = null;
 

@@ -1,8 +1,8 @@
-import { useState, useCallback } from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { fetchUserVerificationsForDashboard } from '@/services/aggregation';
-import { logger } from '@/lib/logger';
-import { SearchHistoryItem } from '@/types/news';
+import { useState, useCallback } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { fetchUserVerificationsForDashboard } from "@/services/aggregation";
+import { logger } from "@/lib/logger";
+import { SearchHistoryItem } from "@/types/news";
 
 /** Convex verification history (replaces Appwrite search history). */
 export const useSearchHistory = () => {
@@ -25,7 +25,7 @@ export const useSearchHistory = () => {
         query: r.query,
         title: r.title,
         timestamp: r.timestamp,
-        resultType: 'verification',
+        resultType: "verification",
         slug: r.slug,
         veracity: r.veracity,
         confidence: r.confidence,
@@ -33,7 +33,7 @@ export const useSearchHistory = () => {
       setHistory(items);
       setTotal(items.length);
     } catch (error) {
-      logger.error('Error loading history:', error);
+      logger.error("Error loading history:", error);
       setHistory([]);
       setTotal(0);
     } finally {

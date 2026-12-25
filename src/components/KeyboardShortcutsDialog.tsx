@@ -57,9 +57,7 @@ export const KeyboardShortcutsDialog = ({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Keyboard Shortcuts</DialogTitle>
-          <DialogDescription>
-            Speed up your workflow with keyboard shortcuts
-          </DialogDescription>
+          <DialogDescription>Speed up your workflow with keyboard shortcuts</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -80,9 +78,7 @@ export const KeyboardShortcutsDialog = ({
                   </span>
                 ))}
               </div>
-              <p className="text-sm text-muted-foreground">
-                {shortcut.description}
-              </p>
+              <p className="text-sm text-muted-foreground">{shortcut.description}</p>
             </div>
           ))}
         </div>

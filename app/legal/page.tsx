@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import Legal from '@/views/Legal';
+import Legal from "@/views/Legal";
 
 export default function LegalPage() {
   return <Legal />;

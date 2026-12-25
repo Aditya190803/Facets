@@ -1,8 +1,8 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
-import { logger } from '@/lib/logger';
-import { isDevBuild, isProdBuild } from '@/lib/runtimeEnv';
+import { Component, ErrorInfo, ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, RefreshCw, Home } from "lucide-react";
+import { logger } from "@/lib/logger";
+import { isDevBuild, isProdBuild } from "@/lib/runtimeEnv";
 
 interface Props {
   children: ReactNode;
@@ -19,7 +19,7 @@ interface State {
 /**
  * Error Boundary component to catch and handle React errors gracefully.
  * Prevents the entire app from crashing when an error occurs in a component tree.
- * 
+ *
  * @example
  * ```tsx
  * <ErrorBoundary>
@@ -39,15 +39,16 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
-    const isChunkError = error.message.includes('fetch dynamically imported module') || 
-                        error.message.includes('Loading chunk');
+    const isChunkError =
+      error.message.includes("fetch dynamically imported module") ||
+      error.message.includes("Loading chunk");
     return { hasError: true, error, isChunkError };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    logger.error('ErrorBoundary caught an error:', error);
-    logger.error('Error info:', errorInfo);
-    
+    logger.error("ErrorBoundary caught an error:", error);
+    logger.error("Error info:", errorInfo);
+
     this.setState({
       error,
       errorInfo,
@@ -62,12 +63,12 @@ class ErrorBoundary extends Component<Props, State> {
   /**
    * Report error to external error tracking service.
    * Integration point for services like Sentry, LogRocket, etc.
-   * 
+   *
    * To integrate with Sentry:
    * 1. Install: bun add @sentry/react
    * 2. Initialize Sentry in main.tsx
    * 3. Replace the console call below with: Sentry.captureException(error, { extra: { componentStack } });
-   * 
+   *
    * @param error - The error that was caught
    * @param errorInfo - React error info containing component stack
    */
@@ -82,15 +83,15 @@ class ErrorBoundary extends Component<Props, State> {
     };
 
     // Log error data for now - replace with actual error tracking service
-    logger.info('Error report (ready for external service):', errorData);
+    logger.info("Error report (ready for external service):", errorData);
 
     // Example Sentry integration (uncomment when Sentry is installed):
     // import * as Sentry from '@sentry/react';
-    // Sentry.captureException(error, { 
-    //   extra: { 
+    // Sentry.captureException(error, {
+    //   extra: {
     //     componentStack: errorInfo.componentStack,
-    //     url: window.location.href 
-    //   } 
+    //     url: window.location.href
+    //   }
     // });
   }
 
@@ -99,7 +100,7 @@ class ErrorBoundary extends Component<Props, State> {
   };
 
   handleGoHome = (): void => {
-    window.location.href = '/';
+    window.location.href = "/";
   };
 
   handleReset = (): void => {
@@ -126,11 +127,11 @@ class ErrorBoundary extends Component<Props, State> {
                 <AlertTriangle className="h-8 w-8 text-destructive" />
               </div>
               <h1 className="text-2xl font-bold text-foreground mb-2">
-                {this.state.isChunkError ? 'New Version Available' : 'Something went wrong'}
+                {this.state.isChunkError ? "New Version Available" : "Something went wrong"}
               </h1>
               <p className="text-muted-foreground">
-                {this.state.isChunkError 
-                  ? 'A new version of the application has been deployed. Please refresh to get the latest updates.'
+                {this.state.isChunkError
+                  ? "A new version of the application has been deployed. Please refresh to get the latest updates."
                   : "We're sorry, but something unexpected happened. Please try refreshing the page."}
               </p>
             </div>
@@ -166,7 +167,7 @@ class ErrorBoundary extends Component<Props, State> {
             </div>
 
             <p className="mt-6 text-sm text-muted-foreground">
-              If this problem persists, please{' '}
+              If this problem persists, please{" "}
               <a
                 href="https://github.com/Aditya190803/Facets/issues"
                 target="_blank"

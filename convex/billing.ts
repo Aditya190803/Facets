@@ -1,16 +1,16 @@
-import { v } from 'convex/values';
-import { internalMutation, mutation, query } from './_generated/server';
-import { entitlementsForPlan, normalizePlan } from './lib/entitlements';
-import { planCatalog, PLAN_LIMITS } from './lib/plans';
-import { monthStartMs } from './lib/time';
-import { upsertSubscriptionForUser } from './lib/subscriptions';
-import { normalizePaidPlan, planPricePaise } from './lib/planPricing';
+import { v } from "convex/values";
+import { internalMutation, mutation, query } from "./_generated/server";
+import { entitlementsForPlan, normalizePlan } from "./lib/entitlements";
+import { planCatalog, PLAN_LIMITS } from "./lib/plans";
+import { monthStartMs } from "./lib/time";
+import { upsertSubscriptionForUser } from "./lib/subscriptions";
+import { normalizePaidPlan, planPricePaise } from "./lib/planPricing";
 
 export const plans = query({
   args: {},
   handler: async () => ({
-    provider: 'razorpay' as const,
-    currency: 'INR' as const,
+    provider: "razorpay" as const,
+    currency: "INR" as const,
     plans: PLAN_LIMITS,
     catalog: planCatalog(),
     billingEnabled: Boolean(process.env.RAZORPAY_KEY_ID),
@@ -22,18 +22,18 @@ export const entitlements = query({
   args: {},
   handler: async (ctx) => {
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error('Not authenticated');
+    if (!identity) throw new Error("Not authenticated");
     const userId = identity.subject;
     const sub = await ctx.db
-      .query('subscriptions')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .query("subscriptions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    const plan = normalizePlan(sub?.status === 'active' ? sub.plan : 'free');
+    const plan = normalizePlan(sub?.status === "active" ? sub.plan : "free");
     const ent = entitlementsForPlan(plan);
     const since = monthStartMs();
     const verifications = await ctx.db
-      .query('verifications')
-      .withIndex('by_user_created', (q) => q.eq('userId', userId).gte('createdAt', since))
+      .query("verifications")
+      .withIndex("by_user_created", (q) => q.eq("userId", userId).gte("createdAt", since))
       .collect();
     return { ...ent, verificationsUsedThisMonth: verifications.length };
   },
@@ -69,19 +69,19 @@ export const applyWebhookPayment = mutation({
   },
   handler: async (ctx, args) => {
     if (args.sharedSecret !== process.env.CONVEX_WEBHOOK_SHARED_SECRET) {
-      throw new Error('unauthorized');
+      throw new Error("unauthorized");
     }
-    if (args.currency !== 'INR') throw new Error('invalid currency');
+    if (args.currency !== "INR") throw new Error("invalid currency");
 
     const paidPlan = normalizePaidPlan(args.plan);
     const expectedPaise = planPricePaise(paidPlan);
     if (expectedPaise === null || args.amountPaise !== expectedPaise) {
-      throw new Error('amount mismatch');
+      throw new Error("amount mismatch");
     }
 
     const dup = await ctx.db
-      .query('paymentEvents')
-      .withIndex('by_paymentId', (q) => q.eq('paymentId', args.paymentId))
+      .query("paymentEvents")
+      .withIndex("by_paymentId", (q) => q.eq("paymentId", args.paymentId))
       .first();
     if (dup) return { ok: true as const, duplicate: true };
 
@@ -89,11 +89,11 @@ export const applyWebhookPayment = mutation({
     await upsertSubscriptionForUser(ctx, {
       userId: args.userId,
       plan: paidPlan,
-      status: 'active',
+      status: "active",
       razorpayCustomerId: args.paymentId,
       currentPeriodEnd: periodEnd,
     });
-    await ctx.db.insert('paymentEvents', {
+    await ctx.db.insert("paymentEvents", {
       paymentId: args.paymentId,
       userId: args.userId,
       plan: paidPlan,

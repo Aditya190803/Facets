@@ -1,2 +1,2 @@
-export * from './news';
-export * from './aggregation';
+export * from "./news";
+export * from "./aggregation";

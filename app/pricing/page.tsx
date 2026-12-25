@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import Pricing from '@/views/Pricing';
+import Pricing from "@/views/Pricing";
 
 export default function PricingPage() {
   return <Pricing />;

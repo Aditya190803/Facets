@@ -1,6 +1,6 @@
-import { memo, useRef, useState } from 'react';
-import { ExternalLink, ShieldCheck } from 'lucide-react';
-import { RELIABLE_SOURCES } from '@/lib/constants';
+import { memo, useRef, useState } from "react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
+import { RELIABLE_SOURCES } from "@/lib/constants";
 
 export const VirtualizedSourceList = memo(function VirtualizedSourceList({
   sources,
@@ -26,7 +26,7 @@ export const VirtualizedSourceList = memo(function VirtualizedSourceList({
       style={{ height: Math.min(height, sources.length * itemHeight) }}
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
-      <div style={{ height: sources.length * itemHeight, position: 'relative' }}>
+      <div style={{ height: sources.length * itemHeight, position: "relative" }}>
         <div style={{ transform: `translateY(${offsetY}px)` }}>
           {visibleSources.map((source, index) => (
             <div key={startIndex + index} style={{ height: itemHeight }}>
@@ -38,7 +38,9 @@ export const VirtualizedSourceList = memo(function VirtualizedSourceList({
               >
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-foreground">{source.name}</span>
-                  {RELIABLE_SOURCES.some((rs) => source.name.toLowerCase().includes(rs.toLowerCase())) && (
+                  {RELIABLE_SOURCES.some((rs) =>
+                    source.name.toLowerCase().includes(rs.toLowerCase()),
+                  ) && (
                     <div className="flex items-center gap-1 px-1.5 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-bold uppercase">
                       <ShieldCheck className="h-3 w-3" />
                       Trusted

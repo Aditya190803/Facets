@@ -3,8 +3,8 @@ const LIFESTYLE =
 
 export function cleanHeadline(title: string): string {
   return title
-    .replace(/^(opinion|analysis|watch|podcast|exclusive|breaking):\s*/i, '')
-    .replace(/\s+/g, ' ')
+    .replace(/^(opinion|analysis|watch|podcast|exclusive|breaking):\s*/i, "")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -18,12 +18,12 @@ export function isLikelyNewsHeadline(title: string): boolean {
 /** Prefer shorter, neutral headlines when clustering (first article often has promos). */
 export function pickCanonicalTitle(titles: string[]): string {
   const candidates = [...new Set(titles.map(cleanHeadline).filter(isLikelyNewsHeadline))];
-  if (candidates.length === 0) return cleanHeadline(titles[0] ?? 'Story');
+  if (candidates.length === 0) return cleanHeadline(titles[0] ?? "Story");
 
   return candidates.sort((a, b) => {
     const score = (s: string) => {
       let n = s.length;
-      if (s.includes(':')) n += 15;
+      if (s.includes(":")) n += 15;
       if (/^\d/.test(s)) n += 5;
       return n;
     };

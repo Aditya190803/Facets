@@ -1,5 +1,5 @@
-import Header from '@/components/Header';
-import type { ReactNode } from 'react';
+import Header from "@/components/Header";
+import type { ReactNode } from "react";
 
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (

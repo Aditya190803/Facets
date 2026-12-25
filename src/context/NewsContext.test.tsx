@@ -1,16 +1,16 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { NewsProvider, useNews } from './NewsContext';
-import { BrowserRouter } from 'react-router-dom';
+import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
+import { render, screen } from "@testing-library/react";
+import { NewsProvider, useNews } from "./NewsContext";
+import { BrowserRouter } from "react-router-dom";
 
 // Mock the hooks and services
-vi.mock('../hooks/useNewsState', () => ({
+vi.mock("../hooks/useNewsState", () => ({
   useNewsState: () => ({
-    searchQuery: '',
+    searchQuery: "",
     setSearchQuery: vi.fn(),
-    newsContent: '',
+    newsContent: "",
     setNewsContent: vi.fn(),
-    status: 'idle',
+    status: "idle",
     setStatus: vi.fn(),
     result: null,
     setResult: vi.fn(),
@@ -27,7 +27,7 @@ vi.mock('../hooks/useNewsState', () => ({
   }),
 }));
 
-vi.mock('./AuthContext', () => ({
+vi.mock("./AuthContext", () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useAuth: () => ({
     currentUser: null,
@@ -41,7 +41,7 @@ vi.mock('./AuthContext', () => ({
   }),
 }));
 
-vi.mock('./SearchHistoryContext', () => ({
+vi.mock("./SearchHistoryContext", () => ({
   SearchHistoryProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   useSearchHistoryContext: () => ({
     searchHistory: [],
@@ -65,37 +65,37 @@ const TestConsumer = () => {
   );
 };
 
-describe('NewsContext', () => {
+describe("NewsContext", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('provides default values', () => {
+  it("provides default values", () => {
     render(
       <BrowserRouter>
         <NewsProvider>
           <TestConsumer />
         </NewsProvider>
-      </BrowserRouter>
+      </BrowserRouter>,
     );
 
-    expect(screen.getByTestId('status')).toHaveTextContent('idle');
-    expect(screen.getByTestId('searchQuery')).toHaveTextContent('');
-    expect(screen.getByTestId('newsContent')).toHaveTextContent('');
-    expect(screen.getByTestId('articlesCount')).toHaveTextContent('0');
+    expect(screen.getByTestId("status")).toHaveTextContent("idle");
+    expect(screen.getByTestId("searchQuery")).toHaveTextContent("");
+    expect(screen.getByTestId("newsContent")).toHaveTextContent("");
+    expect(screen.getByTestId("articlesCount")).toHaveTextContent("0");
   });
 
-  it('throws error when useNews is called outside provider', () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    
+  it("throws error when useNews is called outside provider", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
     expect(() => {
       render(<TestConsumer />);
-    }).toThrow('useNews must be used within a NewsProvider');
-    
+    }).toThrow("useNews must be used within a NewsProvider");
+
     consoleError.mockRestore();
   });
 
-  it('has proper display name', () => {
-    expect(NewsProvider.displayName).toBe('NewsProvider');
+  it("has proper display name", () => {
+    expect(NewsProvider.displayName).toBe("NewsProvider");
   });
 });

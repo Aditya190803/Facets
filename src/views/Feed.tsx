@@ -1,17 +1,17 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { isConvexBackend } from '@/services/aggregation';
-import { BiasBar, BiasLegend } from '@/components/BiasBar';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { MarketingShell } from '@/components/marketing/MarketingShell';
-import { PageSection } from '@/components/marketing/PageSection';
-import { RelatedLinks } from '@/components/marketing/RelatedLinks';
-import { fetchStories, searchStories, type ApiStory } from '@/services/aggregation';
-import { FactualityBadge } from '@/components/FactualityBadge';
-import { Input } from '@/components/ui/input';
-import { FACETS } from '@/lib/brand';
-import { AlertCircle, ArrowRight, ExternalLink, Layers, Newspaper, RefreshCw } from 'lucide-react';
+import { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { isConvexBackend } from "@/services/aggregation";
+import { BiasBar, BiasLegend } from "@/components/BiasBar";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { PageSection } from "@/components/marketing/PageSection";
+import { RelatedLinks } from "@/components/marketing/RelatedLinks";
+import { fetchStories, searchStories, type ApiStory } from "@/services/aggregation";
+import { FactualityBadge } from "@/components/FactualityBadge";
+import { Input } from "@/components/ui/input";
+import { FACETS } from "@/lib/brand";
+import { AlertCircle, ArrowRight, ExternalLink, Layers, Newspaper, RefreshCw } from "lucide-react";
 
 function FeedSkeleton() {
   return (
@@ -31,7 +31,7 @@ const Feed = () => {
   const [stories, setStories] = useState<ApiStory[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [searchQ, setSearchQ] = useState('');
+  const [searchQ, setSearchQ] = useState("");
   const [minOutlets, setMinOutlets] = useState(0);
 
   const load = useCallback(() => {
@@ -46,7 +46,7 @@ const Feed = () => {
       : fetchStories(40, minOutlets >= 2 ? { minOutlets } : undefined);
     run
       .then(setStories)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
+      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load"))
       .finally(() => setLoading(false));
   }, [searchQ, minOutlets]);
 
@@ -58,17 +58,20 @@ const Feed = () => {
     <MarketingShell>
       <div className="border-b border-border/60 bg-gradient-to-b from-muted/40 to-background">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-primary">{FACETS.name} · Coverage</p>
+          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-primary">
+            {FACETS.name} · Coverage
+          </p>
           <h1 className="font-display mt-2 text-3xl sm:text-[2rem] font-semibold tracking-tight text-foreground text-balance">
             Stories from many angles
           </h1>
           <p className="mt-1 text-xs text-muted-foreground tracking-wide">{FACETS.tagline}</p>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-[58ch]">
-            RSS from Indian outlets seeds stories; Exa widens coverage so more left, center, and right sources land on the same
-            cluster. Sorted by how many outlets cover each story—not a truth score:{' '}
+            RSS from Indian outlets seeds stories; Exa widens coverage so more left, center, and
+            right sources land on the same cluster. Sorted by how many outlets cover each story—not
+            a truth score:{" "}
             <Link to="/" className="text-primary font-medium hover:underline underline-offset-4">
               verify claims
-            </Link>{' '}
+            </Link>{" "}
             separately.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -90,8 +93,9 @@ const Feed = () => {
           <div className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-5 text-sm text-muted-foreground">
             <p className="font-medium text-foreground mb-1">Convex not connected</p>
             <p className="leading-relaxed">
-              Set <code className="text-xs bg-muted px-1 rounded">NEXT_PUBLIC_CONVEX_URL</code> in{' '}
-              <code className="text-xs">.env.local</code> and run <code className="text-xs">bun run convex:dev</code>.
+              Set <code className="text-xs bg-muted px-1 rounded">NEXT_PUBLIC_CONVEX_URL</code> in{" "}
+              <code className="text-xs">.env.local</code> and run{" "}
+              <code className="text-xs">bun run convex:dev</code>.
             </p>
           </div>
         )}
@@ -108,7 +112,13 @@ const Feed = () => {
               <p className="text-xs text-muted-foreground mt-2">
                 See <code className="bg-muted px-1 rounded">docs/LOCAL_DEV.md</code>
               </p>
-              <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => load()}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => load()}
+              >
                 <RefreshCw className="h-3.5 w-3.5 mr-1.5" aria-hidden />
                 Retry
               </Button>
@@ -145,7 +155,8 @@ const Feed = () => {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground tabular-nums">{stories.length}</span> stories
+                  <span className="font-medium text-foreground tabular-nums">{stories.length}</span>{" "}
+                  stories
                 </p>
                 <BiasLegend />
               </div>
@@ -165,7 +176,7 @@ const Feed = () => {
                   </Link>
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Layers className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-                    {s.sourceCount} source{s.sourceCount === 1 ? '' : 's'}
+                    {s.sourceCount} source{s.sourceCount === 1 ? "" : "s"}
                   </p>
                   <div className="mt-4 max-w-xl">
                     <BiasBar spread={s.biasSpread} className="h-2.5" />
@@ -185,7 +196,7 @@ const Feed = () => {
                         className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/60 transition-colors"
                       >
                         <span className="inline-flex items-center gap-1">
-                          {a.outlet?.name ?? 'Source'}
+                          {a.outlet?.name ?? "Source"}
                           <FactualityBadge tier={a.outlet?.factuality} className="!text-[9px]" />
                         </span>
                         <ExternalLink className="h-3 w-3 opacity-50" aria-hidden />
@@ -203,11 +214,17 @@ const Feed = () => {
             <Newspaper className="h-9 w-9 text-muted-foreground/40 mx-auto mb-3" aria-hidden />
             <p className="font-medium text-foreground">Feed is empty</p>
             <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto leading-relaxed">
-              Run <code className="text-xs">npx convex run seed:seedOutlets</code>, set{' '}
-              <code className="text-xs">EXA_API_KEY</code> on Convex, then{' '}
+              Run <code className="text-xs">npx convex run seed:seedOutlets</code>, set{" "}
+              <code className="text-xs">EXA_API_KEY</code> on Convex, then{" "}
               <code className="text-xs">npx convex run feedPoll:refreshFeed</code>.
             </p>
-            <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => load()}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={() => load()}
+            >
               Refresh
             </Button>
           </div>
@@ -216,9 +233,9 @@ const Feed = () => {
 
       <RelatedLinks
         links={[
-          { to: '/following', label: 'Following' },
-          { to: '/pricing', label: 'Pricing' },
-          { to: '/', label: 'Verify a claim' },
+          { to: "/following", label: "Following" },
+          { to: "/pricing", label: "Pricing" },
+          { to: "/", label: "Verify a claim" },
         ]}
       />
     </MarketingShell>

@@ -1,10 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ArrowRight, CheckCircle, XCircle, HelpCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { SearchHistoryItem } from '@/types/news';
+import { Link, useNavigate } from "react-router-dom";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ArrowRight, CheckCircle, XCircle, HelpCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { SearchHistoryItem } from "@/types/news";
 
 interface RecentVerificationsProps {
   verifications: SearchHistoryItem[];
@@ -14,18 +14,18 @@ const RecentVerifications = ({ verifications }: RecentVerificationsProps) => {
   const navigate = useNavigate();
 
   const getVeracityStyles = (veracity?: string) => {
-    if (!veracity) return 'bg-muted text-muted-foreground';
+    if (!veracity) return "bg-muted text-muted-foreground";
     const lower = veracity.toLowerCase();
-    if (lower.includes('true')) return 'bg-success/10 text-success';
-    if (lower.includes('false')) return 'bg-destructive/10 text-destructive';
-    return 'bg-warning/10 text-warning';
+    if (lower.includes("true")) return "bg-success/10 text-success";
+    if (lower.includes("false")) return "bg-destructive/10 text-destructive";
+    return "bg-warning/10 text-warning";
   };
 
   const getVeracityIcon = (veracity?: string) => {
     if (!veracity) return <HelpCircle className="h-4 w-4" />;
     const lower = veracity.toLowerCase();
-    if (lower.includes('true')) return <CheckCircle className="h-4 w-4" />;
-    if (lower.includes('false')) return <XCircle className="h-4 w-4" />;
+    if (lower.includes("true")) return <CheckCircle className="h-4 w-4" />;
+    if (lower.includes("false")) return <XCircle className="h-4 w-4" />;
     return <HelpCircle className="h-4 w-4" />;
   };
 
@@ -48,13 +48,11 @@ const RecentVerifications = ({ verifications }: RecentVerificationsProps) => {
             className="flex items-start gap-3 p-4 rounded-xl border border-border/50 hover:border-border hover:bg-muted/30 cursor-pointer transition-colors"
             onClick={() => navigate(`/result/${item.slug}`)}
           >
-            <div className={cn('rounded-lg p-2', getVeracityStyles(item.veracity))}>
+            <div className={cn("rounded-lg p-2", getVeracityStyles(item.veracity))}>
               {getVeracityIcon(item.veracity)}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-medium line-clamp-1">
-                {item.title || item.query}
-              </h3>
+              <h3 className="font-medium line-clamp-1">{item.title || item.query}</h3>
               {item.articleTitle && (
                 <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5">
                   {item.articleTitle}
@@ -62,7 +60,10 @@ const RecentVerifications = ({ verifications }: RecentVerificationsProps) => {
               )}
               <div className="flex items-center gap-3 mt-2">
                 {item.veracity && (
-                  <Badge variant="outline" className={cn('text-xs', getVeracityStyles(item.veracity))}>
+                  <Badge
+                    variant="outline"
+                    className={cn("text-xs", getVeracityStyles(item.veracity))}
+                  >
                     {item.veracity}
                   </Badge>
                 )}

@@ -117,10 +117,19 @@
     "storyP2": "Our platform combines a multi-source coverage feed with AI verification against search and trusted-style sources. Check perspective on the feed, then verify claims on the home page. No expertise required.",
     "featuresTitle": "What makes us different",
     "features": {
-      "trustworthy": { "title": "Trustworthy verification", "desc": "We check against multiple reliable sources, not just one." },
+      "trustworthy": {
+        "title": "Trustworthy verification",
+        "desc": "We check against multiple reliable sources, not just one."
+      },
       "fast": { "title": "Fast results", "desc": "Get answers in seconds, not hours of research." },
-      "global": { "title": "Global coverage", "desc": "We verify news from sources around the world." },
-      "privacy": { "title": "Privacy first", "desc": "Your searches are yours. We don't sell your data." }
+      "global": {
+        "title": "Global coverage",
+        "desc": "We verify news from sources around the world."
+      },
+      "privacy": {
+        "title": "Privacy first",
+        "desc": "Your searches are yours. We don't sell your data."
+      }
     },
     "ctaTitle": "Ready to try it?",
     "ctaDesc": "Start verifying news in seconds."
@@ -130,9 +139,18 @@
     "heroDesc": "See how we help you separate fact from fiction in just a few steps.",
     "featuresTitle": "What makes it work",
     "feature": {
-      "smartUnderstanding": { "title": "Smart understanding", "desc": "Our AI understands context and nuance, not just keywords" },
-      "trustedSources": { "title": "Trusted sources", "desc": "We only use verified, reputable sources for verification" },
-      "realTime": { "title": "Real-time analysis", "desc": "Get results in seconds, not hours of manual research" }
+      "smartUnderstanding": {
+        "title": "Smart understanding",
+        "desc": "Our AI understands context and nuance, not just keywords"
+      },
+      "trustedSources": {
+        "title": "Trusted sources",
+        "desc": "We only use verified, reputable sources for verification"
+      },
+      "realTime": {
+        "title": "Real-time analysis",
+        "desc": "Get results in seconds, not hours of manual research"
+      }
     },
     "ctaTitle": "Ready to try it?",
     "ctaDesc": "Start verifying in seconds. No signup required."

@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
-import Footer from '@/components/Footer';
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import Footer from "@/components/Footer";
 
-const AUTH_PATHS = ['/sign-in', '/sign-up'];
+const AUTH_PATHS = ["/sign-in", "/sign-up"];
 
 /** App shell; auth uses full-page card (no duplicate footer). */
 export function SiteChrome({ children }: { children: ReactNode }) {

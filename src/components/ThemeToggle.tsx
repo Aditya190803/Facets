@@ -18,7 +18,7 @@ export const ThemeToggle = memo(({ className }: ThemeToggleProps) => {
     const updateSystemTheme = () => {
       setSystemTheme(mediaQuery.matches ? "dark" : "light");
     };
-    
+
     updateSystemTheme();
     mediaQuery.addEventListener("change", updateSystemTheme);
     return () => mediaQuery.removeEventListener("change", updateSystemTheme);
@@ -63,7 +63,7 @@ export const ThemeToggle = memo(({ className }: ThemeToggleProps) => {
       size="icon"
       onClick={toggleTheme}
       onKeyDown={(e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           toggleTheme();
         }

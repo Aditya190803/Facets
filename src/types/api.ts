@@ -1,10 +1,10 @@
 /**
  * Shared API response types
- * 
+ *
  * Centralized type definitions for API responses used across services.
  */
 
-import type { SearchResponse, VerificationResult, NewsArticle, SearchHistoryItem } from './news';
+import type { SearchResponse, VerificationResult, NewsArticle, SearchHistoryItem } from "./news";
 
 /**
  * Generic API response wrapper
@@ -90,7 +90,7 @@ export interface RateLimitStatus {
   isLimited: boolean;
   remaining: number;
   resetTime?: number;
-  type: 'verification' | 'search' | 'auth';
+  type: "verification" | "search" | "auth";
 }
 
 /**

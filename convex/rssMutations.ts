@@ -1,15 +1,15 @@
-import { v } from 'convex/values';
-import { internalMutation } from './_generated/server';
-import type { Id } from './_generated/dataModel';
-import type { MutationCtx } from './_generated/server';
-import { titlesMatch } from './lib/cluster';
-import { cleanHeadline, pickCanonicalTitle } from './lib/headline';
-import { slugify } from './lib/slug';
+import { v } from "convex/values";
+import { internalMutation } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import type { MutationCtx } from "./_generated/server";
+import { titlesMatch } from "./lib/cluster";
+import { cleanHeadline, pickCanonicalTitle } from "./lib/headline";
+import { slugify } from "./lib/slug";
 
-async function refreshCanonicalTitle(ctx: MutationCtx, storyId: Id<'storyClusters'>) {
+async function refreshCanonicalTitle(ctx: MutationCtx, storyId: Id<"storyClusters">) {
   const links = await ctx.db
-    .query('storyArticles')
-    .withIndex('by_story', (q) => q.eq('storyId', storyId))
+    .query("storyArticles")
+    .withIndex("by_story", (q) => q.eq("storyId", storyId))
     .collect();
   const titles: string[] = [];
   for (const link of links) {
@@ -23,30 +23,30 @@ async function refreshCanonicalTitle(ctx: MutationCtx, storyId: Id<'storyCluster
 
 async function attachArticleToStory(
   ctx: MutationCtx,
-  articleId: Id<'articles'>,
+  articleId: Id<"articles">,
   title: string,
   publishedAt: number | null,
 ) {
   title = cleanHeadline(title);
   const since = Date.now() - 72 * 3_600_000;
   const stories = await ctx.db
-    .query('storyClusters')
-    .withIndex('by_lastUpdated')
-    .order('desc')
+    .query("storyClusters")
+    .withIndex("by_lastUpdated")
+    .order("desc")
     .take(200);
 
   for (const story of stories) {
     if (story.lastUpdatedAt < since) continue;
     const links = await ctx.db
-      .query('storyArticles')
-      .withIndex('by_story', (q) => q.eq('storyId', story._id))
+      .query("storyArticles")
+      .withIndex("by_story", (q) => q.eq("storyId", story._id))
       .collect();
     for (const link of links) {
       const art = await ctx.db.get(link.articleId);
       if (!art) continue;
       if (titlesMatch(title, art.title, publishedAt, art.publishedAt ?? null)) {
         if (!links.some((l) => l.articleId === articleId)) {
-          await ctx.db.insert('storyArticles', {
+          await ctx.db.insert("storyArticles", {
             storyId: story._id,
             articleId,
             relevanceScore: 95,
@@ -61,25 +61,25 @@ async function attachArticleToStory(
   const now = Date.now();
   let slug = slugify(title);
   const clash = await ctx.db
-    .query('storyClusters')
-    .withIndex('by_slug', (q) => q.eq('slug', slug))
+    .query("storyClusters")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
     .first();
   if (clash) slug = `${slug}-${now.toString(36)}`;
 
-  const storyId = await ctx.db.insert('storyClusters', {
+  const storyId = await ctx.db.insert("storyClusters", {
     canonicalTitle: pickCanonicalTitle([title]),
     slug,
     firstSeenAt: now,
     lastUpdatedAt: now,
   });
-  await ctx.db.insert('storyArticles', { storyId, articleId, relevanceScore: 100 });
+  await ctx.db.insert("storyArticles", { storyId, articleId, relevanceScore: 100 });
   return storyId;
 }
 
 export const insertArticle = internalMutation({
   args: {
-    feedId: v.id('feeds'),
-    outletId: v.id('outlets'),
+    feedId: v.id("feeds"),
+    outletId: v.id("outlets"),
     guid: v.string(),
     url: v.string(),
     title: v.string(),
@@ -89,13 +89,13 @@ export const insertArticle = internalMutation({
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
-      .query('articles')
-      .withIndex('by_feed_guid', (q) => q.eq('feedId', args.feedId).eq('guid', args.guid))
+      .query("articles")
+      .withIndex("by_feed_guid", (q) => q.eq("feedId", args.feedId).eq("guid", args.guid))
       .first();
     if (existing) return { articleId: existing._id, inserted: false };
 
     const now = Date.now();
-    const articleId = await ctx.db.insert('articles', {
+    const articleId = await ctx.db.insert("articles", {
       feedId: args.feedId,
       outletId: args.outletId,
       guid: args.guid,
@@ -113,14 +113,14 @@ export const insertArticle = internalMutation({
 });
 
 export const patchFeedOk = internalMutation({
-  args: { feedId: v.id('feeds') },
+  args: { feedId: v.id("feeds") },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.feedId, { lastFetchedAt: Date.now(), lastError: undefined });
   },
 });
 
 export const patchFeedError = internalMutation({
-  args: { feedId: v.id('feeds'), error: v.string() },
+  args: { feedId: v.id("feeds"), error: v.string() },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.feedId, { lastFetchedAt: Date.now(), lastError: args.error });
   },
@@ -130,7 +130,10 @@ export const patchFeedError = internalMutation({
 export const recomputeCanonicalTitles = internalMutation({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const rows = await ctx.db.query('storyClusters').order('desc').take(args.limit ?? 300);
+    const rows = await ctx.db
+      .query("storyClusters")
+      .order("desc")
+      .take(args.limit ?? 300);
     for (const s of rows) {
       await refreshCanonicalTitle(ctx, s._id);
     }

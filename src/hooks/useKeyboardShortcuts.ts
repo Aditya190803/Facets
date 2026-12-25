@@ -16,8 +16,7 @@ export const useKeyboardShortcuts = (config: KeyboardShortcutsConfig = {}) => {
     const handleKeyDown = (event: KeyboardEvent) => {
       // Check if the key press is in an input or textarea (except for search)
       const target = event.target as HTMLElement;
-      const isInputElement =
-        target.tagName === "INPUT" || target.tagName === "TEXTAREA";
+      const isInputElement = target.tagName === "INPUT" || target.tagName === "TEXTAREA";
 
       // Ctrl+K or Cmd+K: Focus search
       if ((event.ctrlKey || event.metaKey) && event.key === "k") {
@@ -77,9 +76,7 @@ export const useKeyboardShortcuts = (config: KeyboardShortcutsConfig = {}) => {
         const nextTheme = themes[(currentIndex + 1) % themes.length];
         localStorage.setItem("theme", nextTheme);
         // Trigger a custom event for theme change
-        window.dispatchEvent(
-          new CustomEvent("themeChange", { detail: { theme: nextTheme } })
-        );
+        window.dispatchEvent(new CustomEvent("themeChange", { detail: { theme: nextTheme } }));
       }
 
       // Ctrl+F or Cmd+F: Search (override browser default if needed)

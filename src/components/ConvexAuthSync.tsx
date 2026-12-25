@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useAuth } from '@clerk/nextjs';
-import { getConvexHttpClient } from '@/services/convexClient';
+import { useEffect } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { getConvexHttpClient } from "@/services/convexClient";
 
 /** Keeps ConvexHttpClient auth in sync for aggregationApi fetch helpers. */
 export function ConvexAuthSync() {
@@ -16,7 +16,7 @@ export function ConvexAuthSync() {
         c.clearAuth();
         return;
       }
-      const token = await getToken({ template: 'convex' });
+      const token = await getToken({ template: "convex" });
       if (token) c.setAuth(token);
     })();
   }, [getToken, isSignedIn]);

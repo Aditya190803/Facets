@@ -1,7 +1,7 @@
-import type { ApiStory } from '@/services/aggregation/types';
+import type { ApiStory } from "@/services/aggregation/types";
 
-const LEFT = new Set(['left', 'center-left']);
-const RIGHT = new Set(['right', 'center-right']);
+const LEFT = new Set(["left", "center-left"]);
+const RIGHT = new Set(["right", "center-right"]);
 
 export function HeadlineCompare({ story }: { story: ApiStory }) {
   const left = story.articles.filter((a) => a.outlet && LEFT.has(a.outlet.biasLabel));
@@ -23,7 +23,9 @@ export function HeadlineCompare({ story }: { story: ApiStory }) {
               </li>
             ))
           ) : (
-            <li className="text-muted-foreground text-xs">No left-leaning sources on this cluster yet.</li>
+            <li className="text-muted-foreground text-xs">
+              No left-leaning sources on this cluster yet.
+            </li>
           )}
         </ul>
       </div>
@@ -40,7 +42,9 @@ export function HeadlineCompare({ story }: { story: ApiStory }) {
               </li>
             ))
           ) : (
-            <li className="text-muted-foreground text-xs">No right-leaning sources on this cluster yet.</li>
+            <li className="text-muted-foreground text-xs">
+              No right-leaning sources on this cluster yet.
+            </li>
           )}
         </ul>
       </div>

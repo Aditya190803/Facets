@@ -1,32 +1,32 @@
-'use client';
+"use client";
 
-import type { ReactNode } from 'react';
-import { useEffect } from 'react';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import type { ReactNode } from "react";
+import { useEffect } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const THEME_STORAGE_KEY = 'facets-ui-theme';
+const THEME_STORAGE_KEY = "facets-ui-theme";
 
 type AuthPageLayoutProps = {
-  mode: 'sign-in' | 'sign-up';
+  mode: "sign-in" | "sign-up";
   children: ReactNode;
 };
 
 function ForceLightMode({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('dark');
-    root.classList.add('light');
+    root.classList.remove("dark");
+    root.classList.add("light");
 
     return () => {
-      const stored = localStorage.getItem(THEME_STORAGE_KEY) ?? 'light';
-      root.classList.remove('light', 'dark');
+      const stored = localStorage.getItem(THEME_STORAGE_KEY) ?? "light";
+      root.classList.remove("light", "dark");
 
-      if (stored === 'system') {
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'dark'
-          : 'light';
+      if (stored === "system") {
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
         root.classList.add(systemTheme);
       } else {
         root.classList.add(stored);
@@ -35,7 +35,10 @@ function ForceLightMode({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="light min-h-screen flex flex-col bg-background" style={{ colorScheme: 'light' }}>
+    <div
+      className="light min-h-screen flex flex-col bg-background"
+      style={{ colorScheme: "light" }}
+    >
       {children}
     </div>
   );
@@ -43,9 +46,9 @@ function ForceLightMode({ children }: { children: ReactNode }) {
 
 export function AuthPageLayout({ mode, children }: AuthPageLayoutProps) {
   const legal =
-    mode === 'sign-up'
-      ? 'By creating an account, you agree to our'
-      : 'By signing in, you agree to our';
+    mode === "sign-up"
+      ? "By creating an account, you agree to our"
+      : "By signing in, you agree to our";
 
   return (
     <ForceLightMode>
@@ -62,7 +65,7 @@ export function AuthPageLayout({ mode, children }: AuthPageLayoutProps) {
         <div className="w-full max-w-[26rem] flex flex-col items-center">
           {children}
           <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed max-w-sm">
-            {legal}{' '}
+            {legal}{" "}
             <Link
               href="/legal"
               className="text-foreground/80 hover:text-foreground underline underline-offset-2"

@@ -1,4 +1,4 @@
-import { logger } from './logger';
+import { logger } from "./logger";
 
 /**
  * Cache utility for storing verification results
@@ -23,7 +23,7 @@ interface CacheConfig {
 const DEFAULT_CONFIG: Required<CacheConfig> = {
   ttl: 24 * 60 * 60 * 1000, // 24 hours
   maxSize: 100,
-  prefix: 'facets-cache',
+  prefix: "facets-cache",
 };
 
 class VerificationCache {
@@ -36,7 +36,7 @@ class VerificationCache {
   /**
    * Generate a cache key from input content
    */
-  private generateKey(content: string, type: string = 'general'): string {
+  private generateKey(content: string, type: string = "general"): string {
     // Simple hash function for consistent key generation
     let hash = 0;
     const input = `${type}:${content}`;
@@ -51,7 +51,7 @@ class VerificationCache {
   /**
    * Get cached result if available and not expired
    */
-  get<T>(content: string, type: string = 'general'): T | null {
+  get<T>(content: string, type: string = "general"): T | null {
     try {
       const key = this.generateKey(content, type);
       const stored = localStorage.getItem(key);
@@ -68,7 +68,7 @@ class VerificationCache {
 
       return cached.data;
     } catch (error) {
-      logger.warn('Cache retrieval error:', error);
+      logger.warn("Cache retrieval error:", error);
       return null;
     }
   }
@@ -76,7 +76,7 @@ class VerificationCache {
   /**
    * Store result in cache
    */
-  set<T>(content: string, data: T, type: string = 'general'): void {
+  set<T>(content: string, data: T, type: string = "general"): void {
     try {
       const key = this.generateKey(content, type);
       const cached: CachedResult<T> = {
@@ -88,19 +88,19 @@ class VerificationCache {
       localStorage.setItem(key, JSON.stringify(cached));
       this.enforceMaxSize();
     } catch (error) {
-      logger.warn('Cache storage error:', error);
+      logger.warn("Cache storage error:", error);
     }
   }
 
   /**
    * Remove specific cache entry
    */
-  remove(content: string, type: string = 'general'): void {
+  remove(content: string, type: string = "general"): void {
     try {
       const key = this.generateKey(content, type);
       localStorage.removeItem(key);
     } catch (error) {
-      logger.warn('Cache removal error:', error);
+      logger.warn("Cache removal error:", error);
     }
   }
 
@@ -116,7 +116,7 @@ class VerificationCache {
         }
       });
     } catch (error) {
-      logger.warn('Cache clear error:', error);
+      logger.warn("Cache clear error:", error);
     }
   }
 
@@ -129,9 +129,7 @@ class VerificationCache {
     entryCount: number;
   } {
     try {
-      const keys = Object.keys(localStorage).filter((key) =>
-        key.startsWith(this.config.prefix)
-      );
+      const keys = Object.keys(localStorage).filter((key) => key.startsWith(this.config.prefix));
 
       let totalSize = 0;
       keys.forEach((key) => {
@@ -147,10 +145,10 @@ class VerificationCache {
         entryCount: keys.length,
       };
     } catch (error) {
-      logger.warn('Cache stats error:', error);
+      logger.warn("Cache stats error:", error);
       return {
         cacheSize: 0,
-        storageUsed: '0 KB',
+        storageUsed: "0 KB",
         entryCount: 0,
       };
     }
@@ -161,9 +159,7 @@ class VerificationCache {
    */
   private enforceMaxSize(): void {
     try {
-      const keys = Object.keys(localStorage).filter((key) =>
-        key.startsWith(this.config.prefix)
-      );
+      const keys = Object.keys(localStorage).filter((key) => key.startsWith(this.config.prefix));
 
       if (keys.length > this.config.maxSize) {
         // Sort by timestamp and remove oldest
@@ -175,7 +171,7 @@ class VerificationCache {
             return { key, timestamp: cached.timestamp };
           })
           .filter((entry) => entry !== null)
-          .sort((a, b) => (a!.timestamp - b!.timestamp))
+          .sort((a, b) => a!.timestamp - b!.timestamp)
           .slice(0, keys.length - this.config.maxSize);
 
         entries.forEach((entry) => {
@@ -183,7 +179,7 @@ class VerificationCache {
         });
       }
     } catch (error) {
-      logger.warn('Max size enforcement error:', error);
+      logger.warn("Max size enforcement error:", error);
     }
   }
 }
@@ -195,7 +191,7 @@ class VerificationCache {
 export const verificationTextCache = new VerificationCache({
   ttl: 24 * 60 * 60 * 1000, // 24 hours
   maxSize: 100,
-  prefix: 'facets-text-cache',
+  prefix: "facets-text-cache",
 });
 
 /**
@@ -205,7 +201,7 @@ export const verificationTextCache = new VerificationCache({
 export const verificationMediaCache = new VerificationCache({
   ttl: 7 * 24 * 60 * 60 * 1000, // 7 days
   maxSize: 50,
-  prefix: 'facets-media-cache',
+  prefix: "facets-media-cache",
 });
 
 /**
@@ -214,7 +210,7 @@ export const verificationMediaCache = new VerificationCache({
 export const searchResultsCache = new VerificationCache({
   ttl: 6 * 60 * 60 * 1000, // 6 hours
   maxSize: 50,
-  prefix: 'facets-search-cache',
+  prefix: "facets-search-cache",
 });
 
 export default VerificationCache;

@@ -1,5 +1,5 @@
-import type { NewsArticle, SearchArticle, SearchResponse } from '@/types/news';
-import { scoreArticleRelevance } from './scoring';
+import type { NewsArticle, SearchArticle, SearchResponse } from "@/types/news";
+import { scoreArticleRelevance } from "./scoring";
 
 export function extractNewsFromSearch(results: SearchResponse, query: string): NewsArticle[] {
   const articles: NewsArticle[] = [];
@@ -9,7 +9,7 @@ export function extractNewsFromSearch(results: SearchResponse, query: string): N
         articles.push({
           title: result.name,
           snippet: result.snippet,
-          url: result.url || result.displayUrl || '',
+          url: result.url || result.displayUrl || "",
           summary: result.summary || result.snippet,
           datePublished: result.datePublished,
           dateLastCrawled: result.dateLastCrawled,
@@ -23,7 +23,7 @@ export function extractNewsFromSearch(results: SearchResponse, query: string): N
         articles.push({
           title: result.name,
           snippet: result.snippet,
-          url: result.url || result.displayUrl || '',
+          url: result.url || result.displayUrl || "",
           summary: result.summary || result.snippet,
         });
       }

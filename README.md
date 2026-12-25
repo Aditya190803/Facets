@@ -3,12 +3,14 @@
 **Many sides. One story.**
 
 ## Overview
+
 Facets is a news product for seeing **coverage spread** across outlets (Ground News–style bias bar) and **AI fact-checking** in one stack. Built with **Next.js**, **Convex**, and **Clerk**. It helps users fact-check news articles and headlines using Convex-backed verify with **OpenCode Zen Big Pickle**. The application provides instant credibility assessments, source verification, and corrected information when misinformation is detected.
 
 **🌐 Live Demo**: [https://facets.adityamer.dev/](https://facets.adityamer.dev/)  
 **🤖 Verify AI**: [OpenCode Zen](https://opencode.ai/docs/zen/) — model **big-pickle** (`OPENCODE_API_KEY` on Convex)
 
 ## ✨ Features
+
 - 🔍 **Smart Text Analysis** - Accepts news headlines, articles, or any text for verification
 - 🌐 **Multi-Source Verification** - Uses Exa (and Tavily fallback) for web context before AI verify
 - 🤖 **AI-Powered Fact-Checking** - OpenCode **Big Pickle** on Convex
@@ -33,6 +35,7 @@ bun run dev           # terminal 2 → http://localhost:3000
 ```
 
 ### Prerequisites
+
 - **Bun** or Node 18+
 - **Clerk** app (Facets) + **Convex** project
 - **OpenCode Zen** API key for verify → `OPENCODE_API_KEY` on Convex ([docs](https://opencode.ai/docs/zen/))
@@ -55,20 +58,23 @@ bun run convex:env-push
 See [`docs/ENV.md`](docs/ENV.md) and [`docs/LOCAL_DEV.md`](docs/LOCAL_DEV.md).
 
 ### Build & test
+
 ```bash
 bun run build
 bun run test:run
 ```
 
 ### Services
+
 ✅ **Auth** — Clerk  
 ✅ **Data** — Convex  
 ✅ **Verify** — Big Pickle on Convex  
-✅ **Deploy** — Vercel (Next.js)  
+✅ **Deploy** — Vercel (Next.js)
 
 ## 📱 Usage Guide
 
 ### Basic Verification Process
+
 1. **Enter Content**: Paste a news headline, article excerpt, or any text you want to verify
 2. **Click Verify**: Hit the "Verify News" button to start the fact-checking process
 3. **Review Results**: Get instant credibility assessment with:
@@ -80,12 +86,14 @@ bun run test:run
 4. **Share Results**: Use social media buttons to share verified information
 
 ### User Account Features
+
 - **Sign Up/Login**: Create an account to save your verification history
 - **History Dashboard**: Access all your past verifications
 - **Search History**: Find previous verifications quickly
 - **Theme Preferences**: Switch between light and dark modes
 
 ### Example Verification Types
+
 - 📰 News headlines from any source
 - 📄 Article excerpts or full articles
 - 📱 Social media claims
@@ -93,6 +101,7 @@ bun run test:run
 - 🗳️ Political claims and statements
 
 ## Tech Stack
+
 - **Web:** Next.js 16 (App Router), React 18, TypeScript
 - **UI:** Tailwind CSS, shadcn/ui, Radix
 - **Backend / data:** Convex (RSS, stories, verify, billing, history)
@@ -113,7 +122,13 @@ See [`docs/STATUS.md`](docs/STATUS.md) for setup and commands.
 - **[Feed pipeline](docs/FEED_PIPELINE.md)** — RSS seed + Exa widen
 - **[Ground News gap plan](docs/GROUND_NEWS_GAP_PLAN.md)** — coverage UX roadmap
 
+## Extension & PWA
+
+- **Browser extension:** `packages/extension` (Chrome MV3) — domain → bias via `GET /api/outlets?domain=`
+- **Installable PWA:** manifest + `public/sw.js` (Add to Home Screen)
+
 ## Future Enhancements
-- Deeper story clustering / entity linking
-- Server-side Exa proxy (keys off client)
+
+- Paid embedding API for clustering (hashed BoW already in use)
+- Licensed live rating feeds (import path exists)
 - Additional billing providers

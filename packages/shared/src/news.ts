@@ -1,22 +1,22 @@
 /** Verification + search types (shared web ↔ API). */
 
 export type VerificationStatus =
-  | 'idle'
-  | 'searching'
-  | 'ranking'
-  | 'verifying'
-  | 'verified'
-  | 'error';
+  | "idle"
+  | "searching"
+  | "ranking"
+  | "verifying"
+  | "verified"
+  | "error";
 
 export type NewsVeracity =
-  | 'true'
-  | 'false'
-  | 'unverified'
-  | 'partially-true'
-  | 'verified'
-  | 'misleading';
+  | "true"
+  | "false"
+  | "unverified"
+  | "partially-true"
+  | "verified"
+  | "misleading";
 
-export type MediaType = 'image' | 'audio' | 'video' | 'text';
+export type MediaType = "image" | "audio" | "video" | "text";
 
 export interface VerificationResult {
   id?: string;

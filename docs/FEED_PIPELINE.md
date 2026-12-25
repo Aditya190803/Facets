@@ -8,7 +8,7 @@ Facets does **not** rely on a single outlet or a single API. Stories are built i
 ┌─────────────────────────────────────────────────────────────────┐
 │  Stage 1 — RSS (seed list)                                      │
 │  India outlets in convex/seedData.ts → feeds table → pollAll    │
-│  New articles → headline clean → cluster (title similarity)     │
+│  New articles → headline clean → cluster (Jaccard+entity+embed) │
 └────────────────────────────┬────────────────────────────────────┘
                              ▼
 ┌─────────────────────────────────────────────────────────────────┐
@@ -51,11 +51,11 @@ npx convex run rssMutations:recomputeCanonicalTitles
 
 ## Environment
 
-| Var | Where | Purpose |
-|-----|--------|---------|
-| `EXA_API_KEY` | **Convex** | Stage 2 feed enrich + server verify Exa merge |
-| `NEXT_PUBLIC_EXA_API_KEY` | Next | Client verify search (optional) |
-| `OPENCODE_API_KEY` | Convex | Big Pickle fact-check |
+| Var                       | Where      | Purpose                                       |
+| ------------------------- | ---------- | --------------------------------------------- |
+| `EXA_API_KEY`             | **Convex** | Stage 2 feed enrich + server verify Exa merge |
+| `NEXT_PUBLIC_EXA_API_KEY` | Next       | Client verify search (optional)               |
+| `OPENCODE_API_KEY`        | Convex     | Big Pickle fact-check                         |
 
 Push Convex vars: `bun run convex:env-push` (copies `EXA_API_KEY` from `NEXT_PUBLIC_EXA_API_KEY` if empty).
 
@@ -87,11 +87,11 @@ Logged-in users still get a small boost for stories touching **Following** outle
 
 ## Files
 
-| File | Role |
-|------|------|
-| `convex/rss.ts` | RSS poll |
-| `convex/feedPoll.ts` | `ingestFeed`, `enrichFromExa`, `refreshFeed` |
-| `convex/feedEnrichQueries.ts` | Pick stories to widen |
-| `convex/lib/exaClient.ts` | Exa HTTP |
-| `convex/verifyEnrich.ts` | Verify-side Exa |
-| `convex/rssMutations.ts` | insert + cluster attach |
+| File                          | Role                                         |
+| ----------------------------- | -------------------------------------------- |
+| `convex/rss.ts`               | RSS poll                                     |
+| `convex/feedPoll.ts`          | `ingestFeed`, `enrichFromExa`, `refreshFeed` |
+| `convex/feedEnrichQueries.ts` | Pick stories to widen                        |
+| `convex/lib/exaClient.ts`     | Exa HTTP                                     |
+| `convex/verifyEnrich.ts`      | Verify-side Exa                              |
+| `convex/rssMutations.ts`      | insert + cluster attach                      |

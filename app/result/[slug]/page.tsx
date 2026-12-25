@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import Results from '@/views/Results';
+import Results from "@/views/Results";
 
 export default function ResultPage() {
   return <Results />;

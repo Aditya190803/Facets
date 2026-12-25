@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import NextLink from 'next/link';
+import NextLink from "next/link";
 import {
   useRouter,
   useParams as useNextParams,
   useSearchParams as useNextSearchParams,
   usePathname,
-} from 'next/navigation';
-import type { ComponentProps, ReactNode } from 'react';
+} from "next/navigation";
+import type { ComponentProps, ReactNode } from "react";
 
 /** react-router useLocation shim */
 export function useLocation() {
   const pathname = usePathname();
-  return { pathname, search: '', hash: '', state: null, key: 'default' };
+  return { pathname, search: "", hash: "", state: null, key: "default" };
 }
 
 export function useNavigate() {
@@ -32,7 +32,7 @@ export function useSearchParams(): [URLSearchParams, (next: URLSearchParams) => 
   const params = useNextSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const sp = new URLSearchParams(params?.toString() ?? '');
+  const sp = new URLSearchParams(params?.toString() ?? "");
   const set = (next: URLSearchParams) => {
     const q = next.toString();
     router.push(q ? `${pathname}?${q}` : pathname);
@@ -40,7 +40,7 @@ export function useSearchParams(): [URLSearchParams, (next: URLSearchParams) => 
   return [sp, set];
 }
 
-type LinkProps = Omit<ComponentProps<typeof NextLink>, 'href'> & {
+type LinkProps = Omit<ComponentProps<typeof NextLink>, "href"> & {
   to: string;
   children: ReactNode;
 };

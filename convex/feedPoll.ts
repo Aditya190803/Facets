@@ -1,29 +1,29 @@
-'use node';
+"use node";
 
-import { v } from 'convex/values';
-import { action, internalAction, type ActionCtx } from './_generated/server';
-import { internal } from './_generated/api';
-import { createHash } from 'crypto';
-import { cleanHeadline, isLikelyNewsHeadline } from './lib/headline';
-import { exaSearch, sleep, type ExaHit } from './lib/exaClient';
-import { outletExternalIdForUrl } from './lib/outletFromUrl';
+import { v } from "convex/values";
+import { action, internalAction, type ActionCtx } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { createHash } from "crypto";
+import { cleanHeadline, isLikelyNewsHeadline } from "./lib/headline";
+import { exaSearch, sleep, type ExaHit } from "./lib/exaClient";
+import { outletExternalIdForUrl } from "./lib/outletFromUrl";
 
 const ENRICH_DOMAINS = [
-  'thewire.in',
-  'republicworld.com',
-  'thehindu.com',
-  'ndtv.com',
-  'timesofindia.com',
-  'indianexpress.com',
-  'scroll.in',
-  'hindustantimes.com',
+  "thewire.in",
+  "republicworld.com",
+  "thehindu.com",
+  "ndtv.com",
+  "timesofindia.com",
+  "indianexpress.com",
+  "scroll.in",
+  "hindustantimes.com",
 ] as const;
 
 const MAX_STORIES_PER_RUN = 14;
 const EXA_DELAY_MS = 180;
 
 function hashContent(title: string, url: string): string {
-  return createHash('sha256').update(`${title}|${url}`).digest('hex').slice(0, 32);
+  return createHash("sha256").update(`${title}|${url}`).digest("hex").slice(0, 32);
 }
 
 function exaApiKey(): string | undefined {
@@ -44,15 +44,17 @@ async function ingestExaHits(
     const extId = outletExternalIdForUrl(url);
     if (!extId) continue;
 
-    const rawTitle = h.title?.trim() || cleanHeadline(h.text?.slice(0, 140) ?? '') || url;
+    const rawTitle = h.title?.trim() || cleanHeadline(h.text?.slice(0, 140) ?? "") || url;
     const title = cleanHeadline(rawTitle);
     if (!title || !isLikelyNewsHeadline(title)) continue;
 
-    const outlet = await ctx.runQuery(internal.feedPollQueries.outletAndFeed, { externalId: extId });
+    const outlet = await ctx.runQuery(internal.feedPollQueries.outletAndFeed, {
+      externalId: extId,
+    });
     if (!outlet) continue;
 
     const pub = h.publishedDate ? new Date(h.publishedDate).getTime() : undefined;
-    const guid = `exa:${createHash('sha256').update(url).digest('hex').slice(0, 24)}`;
+    const guid = `exa:${createHash("sha256").update(url).digest("hex").slice(0, 24)}`;
     const res = await ctx.runMutation(internal.rssMutations.insertArticle, {
       feedId: outlet.feedId,
       outletId: outlet.outletId,
@@ -73,7 +75,7 @@ export const enrichFromExa = internalAction({
   args: { maxStories: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const apiKey = exaApiKey();
-    if (!apiKey) return { inserted: 0, storiesTouched: 0, skipped: 'EXA_API_KEY not on Convex' };
+    if (!apiKey) return { inserted: 0, storiesTouched: 0, skipped: "EXA_API_KEY not on Convex" };
 
     const candidates = (await ctx.runQuery(internal.feedEnrichQueries.storiesForEnrich, {
       limit: 100,
@@ -105,7 +107,7 @@ export const enrichFromExa = internalAction({
           storyAdded += await ingestExaHits(ctx, hits, knownUrls);
           await sleep(EXA_DELAY_MS);
         } catch (e) {
-          console.warn('feed enrich exa:', q, e instanceof Error ? e.message : e);
+          console.warn("feed enrich exa:", q, e instanceof Error ? e.message : e);
         }
       }
       if (storyAdded > 0) storiesTouched++;
@@ -119,15 +121,23 @@ export const enrichFromExa = internalAction({
 /** Stage 1 RSS + stage 2 Exa — cron + manual refresh. */
 export const ingestFeed = internalAction({
   args: {},
-  handler: async (ctx): Promise<{
+  handler: async (
+    ctx,
+  ): Promise<{
     rss: { inserted: number; feeds: number };
     enrich: { inserted: number; storiesTouched: number; skipped?: string };
     blindspot: { updated: number };
+    alerts: { created: number };
   }> => {
     const rss = await ctx.runAction(internal.rss.pollAll, {});
-    const enrich = await ctx.runAction(internal.feedPoll.enrichFromExa, { maxStories: MAX_STORIES_PER_RUN });
-    const blindspot = await ctx.runMutation(internal.blindspotMutations.recomputeBlindspots, { limit: 200 });
-    return { rss, enrich, blindspot };
+    const enrich = await ctx.runAction(internal.feedPoll.enrichFromExa, {
+      maxStories: MAX_STORIES_PER_RUN,
+    });
+    const blindspot = await ctx.runMutation(internal.blindspotMutations.recomputeBlindspots, {
+      limit: 200,
+    });
+    const alerts = await ctx.runMutation(internal.alerts.matchTopics, { limit: 80 });
+    return { rss, enrich, blindspot, alerts };
   },
 });
 
@@ -136,6 +146,7 @@ type IngestResult = {
   rss: { inserted: number; feeds: number };
   enrich: { inserted: number; storiesTouched: number; skipped?: string };
   blindspot: { updated: number };
+  alerts: { created: number };
 };
 
 export const refreshFeed = action({

@@ -1,10 +1,10 @@
-'use node';
+"use node";
 
-import { v } from 'convex/values';
-import { action } from './_generated/server';
-import { internal } from './_generated/api';
-import { createHash } from 'crypto';
-import { chatJson } from './lib/bigPickle';
+import { v } from "convex/values";
+import { action } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { createHash } from "crypto";
+import { chatJson } from "./lib/bigPickle";
 
 type SearchResponse = { title?: string; url?: string; snippet?: string };
 type VerificationResult = {
@@ -20,7 +20,7 @@ function constructPrompt(content: string, searchResults: SearchResponse[]): stri
   const searchContext =
     searchResults.length > 0
       ? `Search Results:\n${JSON.stringify(searchResults, null, 2)}`
-      : 'No search results available.';
+      : "No search results available.";
   return `Verify the following news content:
 "${content}"
 
@@ -36,21 +36,27 @@ Respond ONLY with a JSON object in this format:
 }
 
 function parseAIResponse(text: string): VerificationResult {
-  const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
-  const start = cleaned.indexOf('{');
-  const end = cleaned.lastIndexOf('}');
+  const cleaned = text
+    .replace(/```json\s*/g, "")
+    .replace(/```\s*/g, "")
+    .trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
   const json = start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned;
   try {
     return JSON.parse(json) as VerificationResult;
   } catch {
-    console.error('verify: JSON parse failed', cleaned.slice(0, 400));
-    throw new Error('AI returned invalid JSON');
+    console.error("verify: JSON parse failed", cleaned.slice(0, 400));
+    throw new Error("AI returned invalid JSON");
   }
 }
 
-async function verifyBigPickle(content: string, searchResults: SearchResponse[]): Promise<VerificationResult> {
+async function verifyBigPickle(
+  content: string,
+  searchResults: SearchResponse[],
+): Promise<VerificationResult> {
   const raw = await chatJson(
-    'You are a fact-checking assistant. Reply with valid JSON only, no markdown.',
+    "You are a fact-checking assistant. Reply with valid JSON only, no markdown.",
     constructPrompt(content, searchResults),
   );
   return parseAIResponse(raw);
@@ -74,7 +80,7 @@ export const run = action({
     const identity = await ctx.auth.getUserIdentity();
     const userId = identity?.subject;
     const content = args.content.trim();
-    if (!content) throw new Error('content is required');
+    if (!content) throw new Error("content is required");
 
     await ctx.runMutation(internal.verifications.assertCanVerifyInternal, {});
 
@@ -93,37 +99,37 @@ export const run = action({
       }
       searchResults = [...merged.values()];
     } catch (e) {
-      console.warn('verify: server Exa merge skipped', e instanceof Error ? e.message : e);
+      console.warn("verify: server Exa merge skipped", e instanceof Error ? e.message : e);
     }
     let data: VerificationResult;
     let success = false;
     try {
       if (process.env.OPENCODE_API_KEY) {
         data = await verifyBigPickle(content, searchResults);
-        data.provider = 'Big Pickle';
+        data.provider = "Big Pickle";
         success = true;
       } else {
         data = {
-          veracity: 'unverified',
+          veracity: "unverified",
           confidence: 0,
-          explanation: 'No AI keys on server. Set OPENCODE_API_KEY in Convex.',
-          sources: args.articleUrl ? [{ name: 'Original', url: args.articleUrl }] : [],
+          explanation: "No AI keys on server. Set OPENCODE_API_KEY in Convex.",
+          sources: args.articleUrl ? [{ name: "Original", url: args.articleUrl }] : [],
         };
       }
     } catch (e) {
       data = {
-        veracity: 'unverified',
+        veracity: "unverified",
         confidence: 0,
-        explanation: e instanceof Error ? e.message : 'verify failed',
-        sources: args.articleUrl ? [{ name: 'Original', url: args.articleUrl }] : [],
+        explanation: e instanceof Error ? e.message : "verify failed",
+        sources: args.articleUrl ? [{ name: "Original", url: args.articleUrl }] : [],
       };
     }
 
     if (args.articleUrl && !data.sources.some((s) => s.url === args.articleUrl)) {
-      data.sources.unshift({ name: 'Original Article', url: args.articleUrl });
+      data.sources.unshift({ name: "Original Article", url: args.articleUrl });
     }
 
-    const contentHash = createHash('sha256').update(content).digest('hex').slice(0, 32);
+    const contentHash = createHash("sha256").update(content).digest("hex").slice(0, 32);
     await ctx.runMutation(internal.verifications.save, {
       userId,
       slug: contentHash,

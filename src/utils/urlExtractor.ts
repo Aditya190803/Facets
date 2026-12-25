@@ -1,7 +1,7 @@
 /**
  * Utility functions for extracting content from URLs
  */
-import { logger } from '@/lib/logger';
+import { logger } from "@/lib/logger";
 
 /**
  * Extract headline/title from a URL
@@ -11,7 +11,7 @@ import { logger } from '@/lib/logger';
 export const extractHeadlineFromUrl = async (url: string): Promise<string> => {
   try {
     // Basic validation
-    if (!url || !url.startsWith('http')) {
+    if (!url || !url.startsWith("http")) {
       return url;
     }
 
@@ -27,7 +27,7 @@ export const extractHeadlineFromUrl = async (url: string): Promise<string> => {
       if (response.ok) {
         const data = await response.json();
         const html = data.contents;
-        
+
         // Extract title from HTML
         const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
         if (titleMatch && titleMatch[1]) {
@@ -35,25 +35,29 @@ export const extractHeadlineFromUrl = async (url: string): Promise<string> => {
         }
 
         // Try meta property="og:title"
-        const ogTitleMatch = html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
+        const ogTitleMatch = html.match(
+          /<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i,
+        );
         if (ogTitleMatch && ogTitleMatch[1]) {
           return ogTitleMatch[1].trim();
         }
 
         // Try meta name="title"
-        const metaTitleMatch = html.match(/<meta[^>]*name=["']title["'][^>]*content=["']([^"']+)["']/i);
+        const metaTitleMatch = html.match(
+          /<meta[^>]*name=["']title["'][^>]*content=["']([^"']+)["']/i,
+        );
         if (metaTitleMatch && metaTitleMatch[1]) {
           return metaTitleMatch[1].trim();
         }
       }
     } catch (fetchError) {
-      logger.warn('Could not fetch URL content:', fetchError);
+      logger.warn("Could not fetch URL content:", fetchError);
     }
 
     // Fallback to URL pattern extraction
     return extractTitleFromUrlPattern(url);
   } catch (error) {
-    logger.error('Error extracting headline from URL:', error);
+    logger.error("Error extracting headline from URL:", error);
     return url; // Return original URL as fallback
   }
 };
@@ -66,77 +70,77 @@ export const extractHeadlineFromUrl = async (url: string): Promise<string> => {
 const extractTitleFromUrlPattern = (url: string): string => {
   try {
     const urlObj = new URL(url);
-    const hostname = urlObj.hostname.replace(/^www\./, '');
+    const hostname = urlObj.hostname.replace(/^www\./, "");
     const pathname = urlObj.pathname;
-    
+
     // Special handling for common sites
-    if (hostname === 'news.ycombinator.com') {
-      if (pathname === '/item') {
-        const id = urlObj.searchParams.get('id');
-        return id ? `Hacker News Item ${id}` : 'Hacker News';
+    if (hostname === "news.ycombinator.com") {
+      if (pathname === "/item") {
+        const id = urlObj.searchParams.get("id");
+        return id ? `Hacker News Item ${id}` : "Hacker News";
       }
-      return 'Hacker News';
+      return "Hacker News";
     }
 
-    if (hostname === 'twitter.com' || hostname === 'x.com') {
-      const parts = pathname.split('/').filter(Boolean);
-      if (parts.length >= 2 && parts[1] === 'status') {
+    if (hostname === "twitter.com" || hostname === "x.com") {
+      const parts = pathname.split("/").filter(Boolean);
+      if (parts.length >= 2 && parts[1] === "status") {
         return `Tweet by @${parts[0]}`;
       }
       if (parts.length === 1) {
         return `@${parts[0]} on X`;
       }
-      return 'X / Twitter';
+      return "X / Twitter";
     }
 
-    if (hostname === 'reddit.com') {
-      const parts = pathname.split('/').filter(Boolean);
-      if (parts.length >= 2 && parts[0] === 'r') {
+    if (hostname === "reddit.com") {
+      const parts = pathname.split("/").filter(Boolean);
+      if (parts.length >= 2 && parts[0] === "r") {
         return `Reddit: r/${parts[1]}`;
       }
-      return 'Reddit';
+      return "Reddit";
     }
-    
+
     // Remove common file extensions
-    let path = pathname.replace(/\.(html|htm|php|aspx|jsp)$/i, '');
-    
+    let path = pathname.replace(/\.(html|htm|php|aspx|jsp)$/i, "");
+
     // Remove leading slash
-    path = path.replace(/^\/+/, '');
-    
+    path = path.replace(/^\/+/, "");
+
     // Remove trailing slash
-    path = path.replace(/\/+$/, '');
-    
+    path = path.replace(/\/+$/, "");
+
     // If path is empty, use domain
     if (!path) {
       return hostname;
     }
-    
+
     // Split by slash and take the last meaningful part
-    const parts = path.split('/');
+    const parts = path.split("/");
     let title = parts[parts.length - 1];
-    
+
     // If the last part looks like an ID or is too short, try the previous part
     if (title && (title.match(/^\d+$/) || title.length < 3) && parts.length > 1) {
       title = parts[parts.length - 2];
     }
-    
+
     // Replace hyphens and underscores with spaces
-    title = title.replace(/[-_]/g, ' ');
-    
+    title = title.replace(/[-_]/g, " ");
+
     // Remove query parameters and fragments (already handled by URL object but just in case)
-    title = title.split('?')[0].split('#')[0];
-    
+    title = title.split("?")[0].split("#")[0];
+
     // Capitalize first letter of each word
-    title = title.replace(/\b\w/g, l => l.toUpperCase());
-    
+    title = title.replace(/\b\w/g, (l) => l.toUpperCase());
+
     // If title is still not good, return domain
     if (!title || title.length < 3) {
       return hostname;
     }
-    
+
     return title.trim();
   } catch (error) {
-    logger.error('Error extracting title from URL pattern:', error);
+    logger.error("Error extracting title from URL pattern:", error);
     return url;
   }
 };
@@ -149,7 +153,7 @@ const extractTitleFromUrlPattern = (url: string): string => {
 export const isValidUrl = (string: string): boolean => {
   try {
     new URL(string);
-    return string.startsWith('http://') || string.startsWith('https://');
+    return string.startsWith("http://") || string.startsWith("https://");
   } catch (_) {
     return false;
   }

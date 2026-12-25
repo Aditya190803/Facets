@@ -1,5 +1,5 @@
-import { v } from 'convex/values';
-import { internalQuery } from './_generated/server';
+import { v } from "convex/values";
+import { internalQuery } from "./_generated/server";
 
 /** Stories that could use more outlet coverage (RSS seed + room for Exa). */
 export const storiesForEnrich = internalQuery({
@@ -14,9 +14,13 @@ export const storiesForEnrich = internalQuery({
     const lookbackMs = (args.lookback ?? 96) * 3_600_000;
     const since = Date.now() - lookbackMs;
 
-    const rows = await ctx.db.query('storyClusters').withIndex('by_lastUpdated').order('desc').take(limit);
+    const rows = await ctx.db
+      .query("storyClusters")
+      .withIndex("by_lastUpdated")
+      .order("desc")
+      .take(limit);
     const out: {
-      storyId: (typeof rows)[0]['_id'];
+      storyId: (typeof rows)[0]["_id"];
       canonicalTitle: string;
       sourceCount: number;
       outletIds: string[];
@@ -26,8 +30,8 @@ export const storiesForEnrich = internalQuery({
     for (const story of rows) {
       if (story.lastUpdatedAt < since) continue;
       const links = await ctx.db
-        .query('storyArticles')
-        .withIndex('by_story', (q) => q.eq('storyId', story._id))
+        .query("storyArticles")
+        .withIndex("by_story", (q) => q.eq("storyId", story._id))
         .collect();
       const articleUrls: string[] = [];
       const outletExt = new Set<string>();
@@ -49,7 +53,9 @@ export const storiesForEnrich = internalQuery({
     }
 
     // Prioritize thin clusters (few outlets) so Exa fills gaps first
-    out.sort((a, b) => a.sourceCount - b.sourceCount || b.canonicalTitle.localeCompare(a.canonicalTitle));
+    out.sort(
+      (a, b) => a.sourceCount - b.sourceCount || b.canonicalTitle.localeCompare(a.canonicalTitle),
+    );
     return out;
   },
 });

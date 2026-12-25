@@ -1,21 +1,21 @@
-import { rankSearchResultsWithFallback } from '@/services/aiProviders';
-import { logger } from '@/lib/logger';
-import type { SearchArticle, SearchResponse } from '@/types/news';
-import { readCachedResults, writeCachedResults } from './cache';
-import { generateKeywordSearchQueries } from './keywords';
-import { searchMultipleSources } from './providers';
-import { generateSearchVariations } from './variations';
+import { rankSearchResultsWithFallback } from "@/services/aiProviders";
+import { logger } from "@/lib/logger";
+import type { SearchArticle, SearchResponse } from "@/types/news";
+import { readCachedResults, writeCachedResults } from "./cache";
+import { generateKeywordSearchQueries } from "./keywords";
+import { searchMultipleSources } from "./providers";
+import { generateSearchVariations } from "./variations";
 
 export async function comprehensiveNewsSearch(
   content: string,
-  onStatusChange?: (status: 'searching' | 'ranking') => void,
+  onStatusChange?: (status: "searching" | "ranking") => void,
 ): Promise<SearchResponse[]> {
-  logger.info('Starting comprehensive news search...');
-  onStatusChange?.('searching');
+  logger.info("Starting comprehensive news search...");
+  onStatusChange?.("searching");
   const normalizedContent = content.trim().toLowerCase();
   const cached = readCachedResults(normalizedContent);
   if (cached) {
-    logger.info('Returning cached search results');
+    logger.info("Returning cached search results");
     return cached;
   }
 
@@ -39,13 +39,13 @@ export async function comprehensiveNewsSearch(
       if (res.value) flatResults.push(...res.value);
     });
     const uniqueFlat = Array.from(new Map(flatResults.map((item) => [item.url, item])).values());
-    onStatusChange?.('ranking');
+    onStatusChange?.("ranking");
     const rankedResults = await rankSearchResultsWithFallback(content, uniqueFlat);
     const finalResults = [{ webPages: { value: rankedResults } }];
     writeCachedResults(normalizedContent, finalResults);
     return finalResults;
   } catch (error) {
-    logger.error('Error in comprehensive search:', error);
+    logger.error("Error in comprehensive search:", error);
     return searchMultipleSources(content);
   }
 }

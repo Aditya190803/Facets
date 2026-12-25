@@ -1,7 +1,7 @@
-import { v } from 'convex/values';
-import { internalMutation, query } from './_generated/server';
-import { entitlementsForPlan, normalizePlan } from './lib/entitlements';
-import { monthStartMs } from './lib/time';
+import { v } from "convex/values";
+import { internalMutation, query } from "./_generated/server";
+import { entitlementsForPlan, normalizePlan } from "./lib/entitlements";
+import { monthStartMs } from "./lib/time";
 
 type StoredResult = {
   success?: boolean;
@@ -26,7 +26,7 @@ function parseStored(json: string): StoredResult {
 export const save = internalMutation({
   args: {
     userId: v.optional(v.string()),
-    storyId: v.optional(v.id('storyClusters')),
+    storyId: v.optional(v.id("storyClusters")),
     slug: v.optional(v.string()),
     contentHash: v.string(),
     veracity: v.string(),
@@ -34,7 +34,7 @@ export const save = internalMutation({
     resultJson: v.string(),
   },
   handler: async (ctx, args) => {
-    await ctx.db.insert('verifications', {
+    await ctx.db.insert("verifications", {
       userId: args.userId,
       storyId: args.storyId,
       slug: args.slug ?? args.contentHash,
@@ -51,24 +51,25 @@ export const listForUser = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error('Not authenticated');
+    if (!identity) throw new Error("Not authenticated");
     const rows = await ctx.db
-      .query('verifications')
-      .withIndex('by_user_created', (q) => q.eq('userId', identity.subject))
-      .order('desc')
+      .query("verifications")
+      .withIndex("by_user_created", (q) => q.eq("userId", identity.subject))
+      .order("desc")
       .take(args.limit ?? 50);
     return {
       verifications: rows.map((r) => {
         const stored = parseStored(r.resultJson);
         const slug = r.slug ?? stored.slug ?? r.contentHash;
-        const preview = stored.contentPreview ?? stored.data?.explanation?.slice(0, 80) ?? 'Verification';
+        const preview =
+          stored.contentPreview ?? stored.data?.explanation?.slice(0, 80) ?? "Verification";
         return {
           id: r._id,
           slug,
           query: preview,
           title: preview,
           timestamp: new Date(r.createdAt).toISOString(),
-          resultType: 'verification' as const,
+          resultType: "verification" as const,
           veracity: r.veracity,
           confidence: r.confidence,
           result: stored.data,
@@ -86,16 +87,16 @@ export const getBySlugOrHash = query({
     if (!slug) return null;
 
     let row = await ctx.db
-      .query('verifications')
-      .withIndex('by_slug', (q) => q.eq('slug', slug))
-      .order('desc')
+      .query("verifications")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .order("desc")
       .first();
 
     if (!row) {
       row = await ctx.db
-        .query('verifications')
-        .withIndex('by_contentHash', (q) => q.eq('contentHash', slug))
-        .order('desc')
+        .query("verifications")
+        .withIndex("by_contentHash", (q) => q.eq("contentHash", slug))
+        .order("desc")
         .first();
     }
 
@@ -119,21 +120,21 @@ export const assertCanVerifyInternal = internalMutation({
   args: {},
   handler: async (ctx) => {
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error('Not authenticated');
+    if (!identity) throw new Error("Not authenticated");
     const userId = identity.subject;
     const sub = await ctx.db
-      .query('subscriptions')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .query("subscriptions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    const plan = normalizePlan(sub?.status === 'active' ? sub.plan : 'free');
+    const plan = normalizePlan(sub?.status === "active" ? sub.plan : "free");
     const { limits } = entitlementsForPlan(plan);
     const since = monthStartMs();
     const used = await ctx.db
-      .query('verifications')
-      .withIndex('by_user_created', (q) => q.eq('userId', userId).gte('createdAt', since))
+      .query("verifications")
+      .withIndex("by_user_created", (q) => q.eq("userId", userId).gte("createdAt", since))
       .collect();
     if (used.length >= limits.verificationsPerMonth) {
-      throw new Error('Monthly verification limit reached');
+      throw new Error("Monthly verification limit reached");
     }
   },
 });

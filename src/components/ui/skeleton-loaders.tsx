@@ -1,18 +1,11 @@
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface SkeletonProps {
   className?: string;
 }
 
 export const Skeleton = ({ className }: SkeletonProps) => {
-  return (
-    <div
-      className={cn(
-        'animate-pulse rounded-md bg-muted',
-        className
-      )}
-    />
-  );
+  return <div className={cn("animate-pulse rounded-md bg-muted", className)} />;
 };
 
 export const SkeletonCard = () => {
@@ -48,7 +41,7 @@ export const SkeletonVerificationCard = () => {
           </div>
           <Skeleton className="h-8 w-20 rounded-full" />
         </div>
-        
+
         {/* Content */}
         <div className="space-y-2">
           <Skeleton className="h-4 w-full" />

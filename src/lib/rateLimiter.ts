@@ -28,7 +28,7 @@ interface RateLimitState {
  */
 export function createRateLimiter(config: RateLimitConfig) {
   const { maxRequests, windowMs, message } = config;
-  
+
   const state: RateLimitState = {
     requests: [],
     isLimited: false,
@@ -41,7 +41,7 @@ export function createRateLimiter(config: RateLimitConfig) {
   function cleanupExpired(): void {
     const now = Date.now();
     state.requests = state.requests.filter((timestamp) => now - timestamp < windowMs);
-    
+
     if (state.isLimited && (state.resetTime === null || now >= state.resetTime)) {
       state.isLimited = false;
       state.resetTime = null;
@@ -54,21 +54,21 @@ export function createRateLimiter(config: RateLimitConfig) {
    */
   function canExecute(): { allowed: boolean; waitMs?: number; message?: string } {
     cleanupExpired();
-    
+
     if (state.requests.length >= maxRequests) {
       const oldestRequest = Math.min(...state.requests);
       const waitMs = oldestRequest + windowMs - Date.now();
-      
+
       state.isLimited = true;
       state.resetTime = oldestRequest + windowMs;
-      
+
       return {
         allowed: false,
         waitMs: Math.max(0, waitMs),
         message: message || `Rate limited. Please wait ${Math.ceil(waitMs / 1000)} seconds.`,
       };
     }
-    
+
     return { allowed: true };
   }
 
@@ -86,11 +86,11 @@ export function createRateLimiter(config: RateLimitConfig) {
    */
   async function execute<T>(fn: () => Promise<T>): Promise<T> {
     const check = canExecute();
-    
+
     if (!check.allowed) {
-      throw new RateLimitError(check.message || 'Rate limited', check.waitMs || 0);
+      throw new RateLimitError(check.message || "Rate limited", check.waitMs || 0);
     }
-    
+
     recordRequest();
     return fn();
   }
@@ -100,7 +100,7 @@ export function createRateLimiter(config: RateLimitConfig) {
    */
   function getStatus(): { remaining: number; resetIn: number | null; isLimited: boolean } {
     cleanupExpired();
-    
+
     return {
       remaining: Math.max(0, maxRequests - state.requests.length),
       resetIn: state.resetTime ? Math.max(0, state.resetTime - Date.now()) : null,
@@ -135,7 +135,7 @@ export class RateLimitError extends Error {
 
   constructor(message: string, waitMs: number) {
     super(message);
-    this.name = 'RateLimitError';
+    this.name = "RateLimitError";
     this.waitMs = waitMs;
   }
 }
@@ -144,8 +144,10 @@ export class RateLimitError extends Error {
  * Check if an error is a RateLimitError
  */
 export function isRateLimitError(error: unknown): error is RateLimitError {
-  return error instanceof RateLimitError || 
-    (typeof error === 'object' && error !== null && 'isRateLimitError' in error);
+  return (
+    error instanceof RateLimitError ||
+    (typeof error === "object" && error !== null && "isRateLimitError" in error)
+  );
 }
 
 // ============================================
@@ -159,7 +161,7 @@ export function isRateLimitError(error: unknown): error is RateLimitError {
 export const verificationRateLimiter = createRateLimiter({
   maxRequests: 10,
   windowMs: 60 * 1000, // 1 minute
-  message: 'You are verifying too quickly. Please wait a moment before trying again.',
+  message: "You are verifying too quickly. Please wait a moment before trying again.",
 });
 
 /**
@@ -169,7 +171,7 @@ export const verificationRateLimiter = createRateLimiter({
 export const searchRateLimiter = createRateLimiter({
   maxRequests: 30,
   windowMs: 60 * 1000, // 1 minute
-  message: 'Too many searches. Please wait a moment before searching again.',
+  message: "Too many searches. Please wait a moment before searching again.",
 });
 
 /**
@@ -179,7 +181,7 @@ export const searchRateLimiter = createRateLimiter({
 export const authRateLimiter = createRateLimiter({
   maxRequests: 5,
   windowMs: 5 * 60 * 1000, // 5 minutes
-  message: 'Too many login attempts. Please wait 5 minutes before trying again.',
+  message: "Too many login attempts. Please wait 5 minutes before trying again.",
 });
 
 // ============================================
@@ -209,10 +211,7 @@ interface RetryConfig {
  * @param config - Retry configuration
  * @returns Result of the function
  */
-export async function withRetry<T>(
-  fn: () => Promise<T>,
-  config: RetryConfig = {}
-): Promise<T> {
+export async function withRetry<T>(fn: () => Promise<T>, config: RetryConfig = {}): Promise<T> {
   const {
     maxRetries = 3,
     initialDelayMs = 1000,
@@ -276,11 +275,11 @@ export const defaultNetworkRetryConfig: RetryConfig = {
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
       return (
-        message.includes('network') ||
-        message.includes('fetch') ||
-        message.includes('timeout') ||
-        message.includes('econnreset') ||
-        message.includes('enotfound')
+        message.includes("network") ||
+        message.includes("fetch") ||
+        message.includes("timeout") ||
+        message.includes("econnreset") ||
+        message.includes("enotfound")
       );
     }
     return false;

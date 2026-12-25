@@ -1,5 +1,4 @@
-
-/* eslint-disable react-refresh/only-export-components */
+/* oxlint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "dark" | "light" | "system";
@@ -29,11 +28,14 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return defaultTheme;
+    if (typeof window === "undefined") return defaultTheme;
     const storedTheme = localStorage.getItem(storageKey);
     // For existing users, if they have "dark" or "light" stored, keep it
     // For new users or if no preference is stored, default to "system"
-    if (storedTheme && (storedTheme === "dark" || storedTheme === "light" || storedTheme === "system")) {
+    if (
+      storedTheme &&
+      (storedTheme === "dark" || storedTheme === "light" || storedTheme === "system")
+    ) {
       return storedTheme as Theme;
     }
     return defaultTheme;
@@ -44,19 +46,18 @@ export function ThemeProvider({
     root.classList.remove("light", "dark");
 
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light";
       root.classList.add(systemTheme);
-      
+
       // Listen for system theme changes
       const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
       const handleChange = (e: MediaQueryListEvent) => {
         root.classList.remove("light", "dark");
         root.classList.add(e.matches ? "dark" : "light");
       };
-      
+
       mediaQuery.addEventListener("change", handleChange);
       return () => mediaQuery.removeEventListener("change", handleChange);
     }
@@ -68,7 +69,7 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (theme: Theme) => {
-      if (typeof window !== 'undefined') localStorage.setItem(storageKey, theme);
+      if (typeof window !== "undefined") localStorage.setItem(storageKey, theme);
       setTheme(theme);
     },
   };

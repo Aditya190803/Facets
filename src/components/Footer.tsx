@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { Link } from 'react-router-dom';
-import { APP_METADATA } from '@/lib/constants';
-import { FACETS } from '@/lib/brand';
-import { useTranslation } from 'react-i18next';
+import { Link } from "react-router-dom";
+import { APP_METADATA } from "@/lib/constants";
+import { FACETS } from "@/lib/brand";
+import { useTranslation } from "react-i18next";
 
 export const Footer = () => {
   const { t } = useTranslation();
@@ -15,11 +15,17 @@ export const Footer = () => {
             © {new Date().getFullYear()} {APP_METADATA.NAME}. {FACETS.tagline}
           </p>
           <div className="flex items-center gap-6 text-sm">
-            <Link to="/about" className="text-muted-foreground hover:text-foreground transition-colors">
-              {t('common.about')}
+            <Link
+              to="/about"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {t("common.about")}
             </Link>
-            <Link to="/how-it-works" className="text-muted-foreground hover:text-foreground transition-colors">
-              {t('common.howItWorks')}
+            <Link
+              to="/how-it-works"
+              className="text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {t("common.howItWorks")}
             </Link>
           </div>
         </div>

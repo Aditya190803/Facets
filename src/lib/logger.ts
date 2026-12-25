@@ -1,8 +1,8 @@
-import { isDevBuild } from '@/lib/runtimeEnv';
+import { isDevBuild } from "@/lib/runtimeEnv";
 
-type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+type LogLevel = "debug" | "info" | "warn" | "error";
 
-const DEFAULT_LEVEL: LogLevel = isDevBuild() ? 'debug' : 'info';
+const DEFAULT_LEVEL: LogLevel = isDevBuild() ? "debug" : "info";
 
 const levels: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 };
 

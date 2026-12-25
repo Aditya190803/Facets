@@ -1,14 +1,16 @@
 /** Shared DTO shapes (aligned with @facets/shared). */
 
 export type BiasLabel =
-  | 'left'
-  | 'center-left'
-  | 'center'
-  | 'center-right'
-  | 'right'
-  | 'unknown';
+  | "far-left"
+  | "left"
+  | "center-left"
+  | "center"
+  | "center-right"
+  | "right"
+  | "far-right"
+  | "unknown";
 
-export type FactualityTier = 'high' | 'mixed' | 'low' | 'unknown';
+export type FactualityTier = "very-high" | "high" | "mixed" | "low" | "very-low" | "unknown";
 
 export interface OutletDto {
   id: string;
@@ -32,7 +34,7 @@ export interface ArticleDto {
 
 export interface BlindspotDto {
   message: string;
-  storyHeavySide: 'left' | 'right' | 'balanced';
+  storyHeavySide: "left" | "right" | "balanced";
 }
 
 export interface StoryDto {
@@ -44,7 +46,7 @@ export interface StoryDto {
   biasSpread: Partial<Record<BiasLabel, number>>;
   articles: ArticleDto[];
   blindspot?: BlindspotDto | null;
-  blindspotSide?: 'left' | 'right' | null;
+  blindspotSide?: "left" | "right" | null;
   blindspotReason?: string | null;
   biasCompareSummary?: string | null;
 }

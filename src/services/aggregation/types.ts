@@ -5,7 +5,7 @@ export type ApiStory = {
   sourceCount: number;
   biasSpread: Record<string, number>;
   blindspot?: { message: string; storyHeavySide: string } | null;
-  blindspotSide?: 'left' | 'right' | null;
+  blindspotSide?: "left" | "right" | null;
   blindspotReason?: string | null;
   biasCompareSummary?: string | null;
   articles: {
@@ -48,11 +48,20 @@ export type BillingPlansResponse = {
   billingEnabled: boolean;
   razorpayKeyId: string | null;
   catalog: PlanCatalogItem[];
-  plans: Record<string, { verificationsPerMonth: number; customFeeds: number; blindspot: boolean; biasCompare?: boolean; feedFilters?: boolean }>;
+  plans: Record<
+    string,
+    {
+      verificationsPerMonth: number;
+      customFeeds: number;
+      blindspot: boolean;
+      biasCompare?: boolean;
+      feedFilters?: boolean;
+    }
+  >;
 };
 
 export type RazorpayOrderResponse = {
-  provider: 'razorpay';
+  provider: "razorpay";
   orderId: string;
   amount: number;
   currency: string;

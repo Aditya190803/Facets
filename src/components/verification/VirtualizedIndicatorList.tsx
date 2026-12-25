@@ -1,5 +1,5 @@
-import { memo, useRef, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { memo, useRef, useState } from "react";
+import { AlertTriangle } from "lucide-react";
 
 export const VirtualizedIndicatorList = memo(function VirtualizedIndicatorList({
   indicators,
@@ -25,7 +25,7 @@ export const VirtualizedIndicatorList = memo(function VirtualizedIndicatorList({
       style={{ height: Math.min(height, indicators.length * itemHeight) }}
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
-      <div style={{ height: indicators.length * itemHeight, position: 'relative' }}>
+      <div style={{ height: indicators.length * itemHeight, position: "relative" }}>
         <div style={{ transform: `translateY(${offsetY}px)` }}>
           {visibleIndicators.map((indicator, index) => (
             <div key={startIndex + index} style={{ height: itemHeight }}>

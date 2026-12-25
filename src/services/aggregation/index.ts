@@ -1,12 +1,12 @@
-import type { VerificationResult } from '@/types/news';
-import { logger } from '@/lib/logger';
-import * as convex from './convexBackend';
+import type { VerificationResult } from "@/types/news";
+import { logger } from "@/lib/logger";
+import * as convex from "./convexBackend";
 
-export * from './types';
+export * from "./types";
 
 function requireConvex() {
   if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
-    throw new Error('Set NEXT_PUBLIC_CONVEX_URL in .env.local (see docs/LOCAL_DEV.md)');
+    throw new Error("Set NEXT_PUBLIC_CONVEX_URL in .env.local (see docs/LOCAL_DEV.md)");
   }
 }
 
@@ -23,7 +23,7 @@ export async function fetchStories(
   return convex.convexFetchStories(limit, opts);
 }
 
-export async function fetchBlindspotStories(side: 'all' | 'left' | 'right' = 'all', limit = 30) {
+export async function fetchBlindspotStories(side: "all" | "left" | "right" = "all", limit = 30) {
   requireConvex();
   return convex.convexFetchBlindspot(side, limit);
 }
@@ -78,12 +78,12 @@ export async function fetchEntitlements() {
   return convex.convexFetchEntitlements();
 }
 
-export async function createRazorpayOrder(plan: 'plus' | 'pro') {
+export async function createRazorpayOrder(plan: "plus" | "pro") {
   requireConvex();
   try {
     return await convex.convexCreateRazorpayOrder(plan);
   } catch (e) {
-    logger.error('createRazorpayOrder failed', e);
+    logger.error("createRazorpayOrder failed", e);
     return null;
   }
 }
@@ -99,7 +99,7 @@ export async function confirmRazorpayPayment(payload: {
     await convex.convexConfirmRazorpayPayment(payload);
     return true;
   } catch (e) {
-    logger.error('confirmRazorpayPayment failed', e);
+    logger.error("confirmRazorpayPayment failed", e);
     return false;
   }
 }
@@ -122,4 +122,64 @@ export async function fetchUserVerificationsForDashboard(limit = 100) {
   requireConvex();
   const data = await convex.convexFetchUserVerifications(limit);
   return data.verifications;
+}
+
+export async function submitRatingDispute(payload: {
+  outletDomain: string;
+  proposedBias?: string;
+  proposedFactuality?: string;
+  note: string;
+}) {
+  requireConvex();
+  return convex.convexSubmitDispute(payload);
+}
+
+export async function fetchMyDisputes() {
+  requireConvex();
+  return convex.convexListMyDisputes();
+}
+
+export async function fetchTopicAlerts(limit = 40) {
+  requireConvex();
+  return convex.convexListAlerts(limit);
+}
+
+export async function markTopicAlertRead(id: string) {
+  requireConvex();
+  return convex.convexMarkAlertRead(id);
+}
+
+export async function markAllTopicAlertsRead() {
+  requireConvex();
+  return convex.convexMarkAllAlertsRead();
+}
+
+export async function fetchNewsletterSub() {
+  requireConvex();
+  return convex.convexGetNewsletterSub();
+}
+
+export async function setNewsletterSub(enabled: boolean, email?: string) {
+  requireConvex();
+  return convex.convexSetNewsletterSub(enabled, email);
+}
+
+export async function fetchLatestDigest() {
+  requireConvex();
+  return convex.convexLatestDigest();
+}
+
+export async function fetchTopics() {
+  requireConvex();
+  return convex.convexListTopics();
+}
+
+export async function followTopic(topic: string) {
+  requireConvex();
+  return convex.convexFollowTopic(topic);
+}
+
+export async function unfollowTopic(topic: string) {
+  requireConvex();
+  return convex.convexUnfollowTopic(topic);
 }

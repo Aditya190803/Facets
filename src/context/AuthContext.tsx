@@ -1,4 +1,3 @@
+/* oxlint-disable react-refresh/only-export-components */
 
-/* eslint-disable react-refresh/only-export-components */
-
-export { AuthProvider, useAuth } from './AuthContext.clerk';
+export { AuthProvider, useAuth } from "./AuthContext.clerk";

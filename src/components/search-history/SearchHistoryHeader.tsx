@@ -1,7 +1,7 @@
-import React from 'react';
-import { Clock, RefreshCw, Trash2, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import React from "react";
+import { Clock, RefreshCw, Trash2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,7 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+} from "@/components/ui/alert-dialog";
 
 interface SearchHistoryHeaderProps {
   historyCount: number;
@@ -45,9 +45,7 @@ export const SearchHistoryHeader: React.FC<SearchHistoryHeaderProps> = ({
         <Clock className="h-4 w-4 text-primary" />
         History
         {historyCount > 0 && (
-          <span className="text-xs text-muted-foreground font-normal">
-            ({filteredCount})
-          </span>
+          <span className="text-xs text-muted-foreground font-normal">({filteredCount})</span>
         )}
       </h3>
       <div className="flex items-center gap-1">
@@ -65,9 +63,9 @@ export const SearchHistoryHeader: React.FC<SearchHistoryHeaderProps> = ({
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+                <Button
+                  variant="ghost"
+                  size="sm"
                   className="h-8 w-8 p-0 hover:text-destructive"
                   aria-label="Clear all history"
                 >
@@ -83,8 +81,8 @@ export const SearchHistoryHeader: React.FC<SearchHistoryHeaderProps> = ({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction 
-                    onClick={onClearAll} 
+                  <AlertDialogAction
+                    onClick={onClearAll}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
                     Clear all
@@ -95,10 +93,10 @@ export const SearchHistoryHeader: React.FC<SearchHistoryHeaderProps> = ({
           </>
         )}
         {showCloseButton && onClose && (
-          <Button 
-            onClick={onClose} 
-            variant="ghost" 
-            size="sm" 
+          <Button
+            onClick={onClose}
+            variant="ghost"
+            size="sm"
             className="h-8 w-8 p-0"
             aria-label="Close history panel"
           >

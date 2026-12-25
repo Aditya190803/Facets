@@ -1,9 +1,9 @@
-import { useEffect, memo } from 'react';
-import { cn } from '@/lib/utils';
-import { History, ChevronLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import SearchHistory from '@/components/SearchHistory';
-import { useAuth } from '@/context/AuthContext';
+import { useEffect, memo } from "react";
+import { cn } from "@/lib/utils";
+import { History, ChevronLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import SearchHistory from "@/components/SearchHistory";
+import { useAuth } from "@/context/AuthContext";
 
 interface HistorySidebarProps {
   isOpen: boolean;
@@ -13,7 +13,7 @@ interface HistorySidebarProps {
 
 /**
  * HistorySidebar - A proper sidebar for search history
- * 
+ *
  * Features:
  * - Slide-in animation from left
  * - Floating toggle button when closed
@@ -27,24 +27,24 @@ const HistorySidebar = memo(({ isOpen, onClose, onOpen }: HistorySidebarProps) =
   // Handle escape key to close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === "Escape" && isOpen) {
         onClose();
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
   // Prevent body scroll when sidebar is open on mobile
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [isOpen]);
 
@@ -59,12 +59,12 @@ const HistorySidebar = memo(({ isOpen, onClose, onOpen }: HistorySidebarProps) =
       <button
         onClick={onOpen}
         className={cn(
-          'fixed left-4 bottom-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full',
-          'bg-card border border-border shadow-lg',
-          'text-foreground hover:bg-muted transition-all duration-300',
-          'hover:shadow-xl hover:scale-105 active:scale-95',
-          'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
-          isOpen ? 'opacity-0 pointer-events-none translate-x-[-20px]' : 'opacity-100'
+          "fixed left-4 bottom-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full",
+          "bg-card border border-border shadow-lg",
+          "text-foreground hover:bg-muted transition-all duration-300",
+          "hover:shadow-xl hover:scale-105 active:scale-95",
+          "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+          isOpen ? "opacity-0 pointer-events-none translate-x-[-20px]" : "opacity-100",
         )}
         aria-label="Open search history"
       >
@@ -75,8 +75,8 @@ const HistorySidebar = memo(({ isOpen, onClose, onOpen }: HistorySidebarProps) =
       {/* Backdrop - mobile only */}
       <div
         className={cn(
-          'fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          "fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 lg:hidden",
+          isOpen ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
         onClick={onClose}
         aria-hidden="true"
@@ -85,11 +85,11 @@ const HistorySidebar = memo(({ isOpen, onClose, onOpen }: HistorySidebarProps) =
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 h-full w-80 max-w-[85vw]',
-          'bg-background border-r border-border',
-          'transform transition-transform duration-300 ease-out',
-          'flex flex-col shadow-2xl',
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+          "fixed left-0 top-0 z-50 h-full w-80 max-w-[85vw]",
+          "bg-background border-r border-border",
+          "transform transition-transform duration-300 ease-out",
+          "flex flex-col shadow-2xl",
+          isOpen ? "translate-x-0" : "-translate-x-full",
         )}
         role="dialog"
         aria-modal="true"
@@ -119,11 +119,7 @@ const HistorySidebar = memo(({ isOpen, onClose, onOpen }: HistorySidebarProps) =
 
         {/* Sidebar Content */}
         <div className="flex-1 overflow-hidden">
-          <SearchHistory 
-            onClose={onClose}
-            showCloseButton={false}
-            className="h-full"
-          />
+          <SearchHistory onClose={onClose} showCloseButton={false} className="h-full" />
         </div>
 
         {/* Collapse indicator on desktop */}
@@ -139,6 +135,6 @@ const HistorySidebar = memo(({ isOpen, onClose, onOpen }: HistorySidebarProps) =
   );
 });
 
-HistorySidebar.displayName = 'HistorySidebar';
+HistorySidebar.displayName = "HistorySidebar";
 
 export default HistorySidebar;

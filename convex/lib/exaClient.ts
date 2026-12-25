@@ -6,14 +6,18 @@ export type ExaHit = {
   publishedDate?: string;
 };
 
-export async function exaSearch(apiKey: string, query: string, numResults: number): Promise<ExaHit[]> {
-  const res = await fetch('https://api.exa.ai/search', {
-    method: 'POST',
-    headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+export async function exaSearch(
+  apiKey: string,
+  query: string,
+  numResults: number,
+): Promise<ExaHit[]> {
+  const res = await fetch("https://api.exa.ai/search", {
+    method: "POST",
+    headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
     body: JSON.stringify({
       query,
       numResults,
-      type: 'auto',
+      type: "auto",
       contents: { text: { maxCharacters: 600 }, highlights: { maxCharacters: 300 } },
     }),
   });

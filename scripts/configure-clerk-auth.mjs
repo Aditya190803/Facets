@@ -12,29 +12,29 @@
  *   Authorized redirect URIs:
  *     https://clerk.facets.adityamer.dev/v1/oauth_callback
  */
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 
-const APP_ID = 'app_3Ff8NcoPHzGIjkXQHpcnqZUNK01';
+const APP_ID = "app_3Ff8NcoPHzGIjkXQHpcnqZUNK01";
 const INSTANCES = {
-  dev: 'ins_3Ff8NXApWGxVMuZiNOgRTIA4zk2',
-  prod: 'ins_3Fffl1oa4YYUYawpq2Esp9SLyuw',
+  dev: "ins_3Ff8NXApWGxVMuZiNOgRTIA4zk2",
+  prod: "ins_3Fffl1oa4YYUYawpq2Esp9SLyuw",
 };
 
 const PROD_REDIRECTS = [
-  'https://facets.adityamer.dev',
-  'https://facets.adityamer.dev/sign-in',
-  'https://facets.adityamer.dev/sign-up',
+  "https://facets.adityamer.dev",
+  "https://facets.adityamer.dev/sign-in",
+  "https://facets.adityamer.dev/sign-up",
 ];
 
 function clerk(args) {
-  const result = spawnSync('clerk', args, {
-    cwd: resolve(import.meta.dirname, '..'),
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
+  const result = spawnSync("clerk", args, {
+    cwd: resolve(import.meta.dirname, ".."),
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
   });
   if (result.status !== 0) {
-    throw new Error(result.stderr || result.stdout || `clerk ${args.join(' ')} failed`);
+    throw new Error(result.stderr || result.stdout || `clerk ${args.join(" ")} failed`);
   }
   return result.stdout.trim();
 }
@@ -42,15 +42,15 @@ function clerk(args) {
 function patch(instanceId, json, label) {
   console.log(`\n→ ${label}`);
   clerk([
-    'config',
-    'patch',
-    '--app',
+    "config",
+    "patch",
+    "--app",
     APP_ID,
-    '--instance',
+    "--instance",
     instanceId,
-    '--json',
+    "--json",
     JSON.stringify(json),
-    '--yes',
+    "--yes",
   ]);
   console.log(`  ✓ ${label}`);
 }
@@ -58,9 +58,9 @@ function patch(instanceId, json, label) {
 function ensureRedirectUrls(instanceId) {
   const existing = JSON.parse(
     clerk([
-      'api',
+      "api",
       `/platform/applications/${APP_ID}/instances/${instanceId}/redirect_urls`,
-      '--platform',
+      "--platform",
     ]),
   );
   const have = new Set((existing.data ?? []).map((r) => r.url));
@@ -70,14 +70,14 @@ function ensureRedirectUrls(instanceId) {
       continue;
     }
     clerk([
-      'api',
+      "api",
       `/platform/applications/${APP_ID}/instances/${instanceId}/redirect_urls`,
-      '--platform',
-      '-X',
-      'POST',
-      '-d',
+      "--platform",
+      "-X",
+      "POST",
+      "-d",
       JSON.stringify({ url }),
-      '--yes',
+      "--yes",
     ]);
     console.log(`  added redirect ${url}`);
   }
@@ -95,7 +95,7 @@ function disablePhoneOnDev() {
         verification_strategies: [],
       },
     },
-    'Disable phone sign-in on development',
+    "Disable phone sign-in on development",
   );
 }
 
@@ -104,11 +104,11 @@ function enableGoogleOnProd() {
   const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET?.trim();
 
   if (!clientId || !clientSecret) {
-    console.log('\n⚠ Google OAuth on production not updated.');
-    console.log('  Production requires custom Google OAuth credentials.');
-    console.log('  Create a Web OAuth client in Google Cloud Console, then run:');
+    console.log("\n⚠ Google OAuth on production not updated.");
+    console.log("  Production requires custom Google OAuth credentials.");
+    console.log("  Create a Web OAuth client in Google Cloud Console, then run:");
     console.log(
-      '  GOOGLE_OAUTH_CLIENT_ID=... GOOGLE_OAUTH_CLIENT_SECRET=... bun run clerk:auth-config',
+      "  GOOGLE_OAUTH_CLIENT_ID=... GOOGLE_OAUTH_CLIENT_SECRET=... bun run clerk:auth-config",
     );
     return false;
   }
@@ -126,7 +126,7 @@ function enableGoogleOnProd() {
         client_secret: clientSecret,
       },
     },
-    'Enable Google OAuth on production',
+    "Enable Google OAuth on production",
   );
   return true;
 }
@@ -134,7 +134,11 @@ function enableGoogleOnProd() {
 try {
   disablePhoneOnDev();
   const googleOk = enableGoogleOnProd();
-  console.log(googleOk ? '\nDone. Google sign-in is enabled on production.' : '\nPhone removed on dev. Google pending OAuth credentials.');
+  console.log(
+    googleOk
+      ? "\nDone. Google sign-in is enabled on production."
+      : "\nPhone removed on dev. Google pending OAuth credentials.",
+  );
 } catch (err) {
   console.error(err.message ?? err);
   process.exit(1);

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import StoryDetail from '@/views/StoryDetail';
+import StoryDetail from "@/views/StoryDetail";
 
 export default function StoryPage() {
   return <StoryDetail />;

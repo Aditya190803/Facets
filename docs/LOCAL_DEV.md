@@ -36,9 +36,9 @@ npx convex run feedPoll:refreshFeed   # RSS seed + Exa widen (see FEED_PIPELINE.
 
 ## Scripts
 
-| Command | Purpose |
-|---------|---------|
-| `bun run dev` | Next.js :3000 |
-| `bun run build` | Production build |
-| `bun run convex:dev` | Convex backend |
-| `bun run env:clerk` | Pull Clerk keys |
+| Command              | Purpose          |
+| -------------------- | ---------------- |
+| `bun run dev`        | Next.js :3000    |
+| `bun run build`      | Production build |
+| `bun run convex:dev` | Convex backend   |
+| `bun run env:clerk`  | Pull Clerk keys  |

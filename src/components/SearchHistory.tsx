@@ -1,19 +1,19 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { useSearchHistory } from '@/hooks/useSearchHistory';
-import { useSearchHistoryContext } from '@/context/SearchHistoryContext';
-import { SearchHistoryItem } from '@/types/news';
-import { useNews } from '@/context/NewsContext';
-import { useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import React, { useEffect, useState, useCallback } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { useSearchHistory } from "@/hooks/useSearchHistory";
+import { useSearchHistoryContext } from "@/context/SearchHistoryContext";
+import { SearchHistoryItem } from "@/types/news";
+import { useNews } from "@/context/NewsContext";
+import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   SearchHistoryHeader,
   SearchHistoryItemCard,
   SearchHistoryEmptyState,
   SearchHistoryLoading,
-} from '@/components/search-history';
-import { logger } from '@/lib/logger';
+} from "@/components/search-history";
+import { logger } from "@/lib/logger";
 
 interface SearchHistoryProps {
   className?: string;
@@ -33,8 +33,6 @@ const SearchHistory = ({ className, onClose, showCloseButton = false }: SearchHi
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const navigate = useNavigate();
 
-
-
   useEffect(() => {
     registerRefreshFunction(refreshHistory);
     return () => {
@@ -42,32 +40,38 @@ const SearchHistory = ({ className, onClose, showCloseButton = false }: SearchHi
     };
   }, [refreshHistory, registerRefreshFunction, unregisterRefreshFunction]);
 
-  const handleSearchClick = useCallback(async (item: SearchHistoryItem) => {
-    try {
-      if (item.resultType === 'verification' && item.slug) {
-        navigate(`/result/${item.slug}`);
-      } else {
-        navigate('/');
-        await searchNews(item.query);
+  const handleSearchClick = useCallback(
+    async (item: SearchHistoryItem) => {
+      try {
+        if (item.resultType === "verification" && item.slug) {
+          navigate(`/result/${item.slug}`);
+        } else {
+          navigate("/");
+          await searchNews(item.query);
+        }
+        onClose?.();
+      } catch (error) {
+        logger.error("Error handling history item click:", error);
       }
-      onClose?.();
-    } catch (error) {
-      logger.error('Error handling history item click:', error);
-    }
-  }, [navigate, searchNews, onClose]);
+    },
+    [navigate, searchNews, onClose],
+  );
 
-  const handleDeleteItem = useCallback(async (e: React.MouseEvent, itemId: string) => {
-    e.stopPropagation();
-    setDeletingId(itemId);
-    await deleteItem(itemId);
-    setDeletingId(null);
-  }, [deleteItem]);
+  const handleDeleteItem = useCallback(
+    async (e: React.MouseEvent, itemId: string) => {
+      e.stopPropagation();
+      setDeletingId(itemId);
+      await deleteItem(itemId);
+      setDeletingId(null);
+    },
+    [deleteItem],
+  );
 
   if (!currentUser) {
     return (
-      <div className={cn('h-full', className)}>
-        <SearchHistoryEmptyState 
-          type="not-logged-in" 
+      <div className={cn("h-full", className)}>
+        <SearchHistoryEmptyState
+          type="not-logged-in"
           onClose={onClose}
           showCloseButton={showCloseButton}
         />
@@ -76,7 +80,7 @@ const SearchHistory = ({ className, onClose, showCloseButton = false }: SearchHi
   }
 
   return (
-    <div className={cn('p-4 h-full flex flex-col', className)}>
+    <div className={cn("p-4 h-full flex flex-col", className)}>
       <SearchHistoryHeader
         historyCount={history.length}
         filteredCount={history.length}

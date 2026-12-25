@@ -1,10 +1,9 @@
+/* oxlint-disable react-refresh/only-export-components */
 
-/* eslint-disable react-refresh/only-export-components */
-
-import { createContext, useContext, ReactNode, Component, ErrorInfo } from 'react';
-import { useNewsState } from '../hooks/useNewsState';
-import { NewsContextType } from '@/types/news';
-import { logger } from '@/lib/logger';
+import { createContext, useContext, ReactNode, Component, ErrorInfo } from "react";
+import { useNewsState } from "../hooks/useNewsState";
+import { NewsContextType } from "@/types/news";
+import { logger } from "@/lib/logger";
 
 // Create the context with proper typing
 const NewsContext = createContext<NewsContextType | undefined>(undefined);
@@ -21,10 +20,10 @@ class NewsContextErrorBoundary extends Component<{ children: ReactNode }, { hasE
   }
 
   componentDidCatch(error: Error, _errorInfo: ErrorInfo): void {
-    logger.error('NewsContext ErrorBoundary caught an error:', {
+    logger.error("NewsContext ErrorBoundary caught an error:", {
       error: error.message,
       stack: error.stack,
-      componentStack: _errorInfo.componentStack
+      componentStack: _errorInfo.componentStack,
     });
     // Error is handled by error boundary, no need to re-throw
   }
@@ -45,24 +44,22 @@ class NewsContextErrorBoundary extends Component<{ children: ReactNode }, { hasE
 export function NewsProvider({ children }: { children: ReactNode }) {
   try {
     const newsState = useNewsState();
-    
+
     // Log state changes for debugging
-    logger.debug('NewsContext initialized with state:', {
+    logger.debug("NewsContext initialized with state:", {
       hasSearchQuery: !!newsState.searchQuery,
       hasArticles: newsState.articles.length > 0,
-      status: newsState.status
+      status: newsState.status,
     });
 
     return (
       <NewsContextErrorBoundary>
-        <NewsContext.Provider value={newsState}>
-          {children}
-        </NewsContext.Provider>
+        <NewsContext.Provider value={newsState}>{children}</NewsContext.Provider>
       </NewsContextErrorBoundary>
     );
   } catch (error) {
-    logger.error('Failed to initialize NewsProvider:', {
-      error: error instanceof Error ? error.message : 'Unknown error',
+    logger.error("Failed to initialize NewsProvider:", {
+      error: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : undefined,
     });
     return (
@@ -74,15 +71,15 @@ export function NewsProvider({ children }: { children: ReactNode }) {
 }
 
 // Add display name for better debugging and Fast Refresh compatibility
-NewsProvider.displayName = 'NewsProvider';
+NewsProvider.displayName = "NewsProvider";
 
 export function useNews(): NewsContextType {
   const context = useContext(NewsContext);
   if (context === undefined) {
-    throw new Error('useNews must be used within a NewsProvider');
+    throw new Error("useNews must be used within a NewsProvider");
   }
   return context;
 }
 
 // Add display name for the hook as well
-useNews.displayName = 'useNews';
+useNews.displayName = "useNews";

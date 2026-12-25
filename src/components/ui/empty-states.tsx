@@ -1,15 +1,15 @@
-import { 
-  Search, 
-  FileText, 
-  History, 
-  BookmarkX, 
-  InboxIcon, 
+import {
+  Search,
+  FileText,
+  History,
+  BookmarkX,
+  InboxIcon,
   ShieldCheck,
   Plus,
   Upload,
-} from 'lucide-react';
-import { Button } from './button';
-import { cn } from '@/lib/utils';
+} from "lucide-react";
+import { Button } from "./button";
+import { cn } from "@/lib/utils";
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -36,12 +36,8 @@ export const EmptyState = ({
   className,
 }: EmptyStateProps) => {
   return (
-    <div className={cn('flex flex-col items-center justify-center p-8 text-center', className)}>
-      {icon && (
-        <div className="mb-4 rounded-full bg-muted p-4">
-          {icon}
-        </div>
-      )}
+    <div className={cn("flex flex-col items-center justify-center p-8 text-center", className)}>
+      {icon && <div className="mb-4 rounded-full bg-muted p-4">{icon}</div>}
       <h3 className="mb-2 text-lg font-semibold">{title}</h3>
       <p className="mb-6 max-w-md text-sm text-muted-foreground">{description}</p>
       {action && (
@@ -67,10 +63,10 @@ interface NoResultsEmptyStateProps {
   onNewSearch?: () => void;
 }
 
-export const NoResultsEmptyState = ({ 
-  searchQuery, 
-  onReset, 
-  onNewSearch 
+export const NoResultsEmptyState = ({
+  searchQuery,
+  onReset,
+  onNewSearch,
 }: NoResultsEmptyStateProps) => {
   return (
     <EmptyState
@@ -84,7 +80,7 @@ export const NoResultsEmptyState = ({
       action={
         onNewSearch
           ? {
-              label: 'New Search',
+              label: "New Search",
               onClick: onNewSearch,
               icon: <Search className="mr-2 h-4 w-4" />,
             }
@@ -93,7 +89,7 @@ export const NoResultsEmptyState = ({
       secondaryAction={
         onReset
           ? {
-              label: 'Clear Filters',
+              label: "Clear Filters",
               onClick: onReset,
             }
           : undefined
@@ -115,7 +111,7 @@ export const NoHistoryEmptyState = ({ onStartVerification }: NoHistoryEmptyState
       action={
         onStartVerification
           ? {
-              label: 'Fact-check',
+              label: "Fact-check",
               onClick: onStartVerification,
               icon: <ShieldCheck className="mr-2 h-4 w-4" />,
             }
@@ -138,7 +134,7 @@ export const NoBookmarksEmptyState = ({ onExplore }: NoBookmarksEmptyStateProps)
       action={
         onExplore
           ? {
-              label: 'Start Verifying',
+              label: "Start Verifying",
               onClick: onExplore,
             }
           : undefined
@@ -148,31 +144,31 @@ export const NoBookmarksEmptyState = ({ onExplore }: NoBookmarksEmptyStateProps)
 };
 
 interface NoContentEmptyStateProps {
-  type?: 'articles' | 'verifications' | 'generic';
+  type?: "articles" | "verifications" | "generic";
   onAction?: () => void;
   actionLabel?: string;
 }
 
-export const NoContentEmptyState = ({ 
-  type = 'generic', 
-  onAction, 
-  actionLabel 
+export const NoContentEmptyState = ({
+  type = "generic",
+  onAction,
+  actionLabel,
 }: NoContentEmptyStateProps) => {
   const configs = {
     articles: {
       icon: <FileText className="h-8 w-8 text-muted-foreground" />,
-      title: 'No articles found',
-      description: 'We couldn\'t find any articles matching your criteria.',
+      title: "No articles found",
+      description: "We couldn't find any articles matching your criteria.",
     },
     verifications: {
       icon: <ShieldCheck className="h-8 w-8 text-muted-foreground" />,
-      title: 'No verifications yet',
-      description: 'Start verifying news to see your verifications here.',
+      title: "No verifications yet",
+      description: "Start verifying news to see your verifications here.",
     },
     generic: {
       icon: <InboxIcon className="h-8 w-8 text-muted-foreground" />,
-      title: 'Nothing here yet',
-      description: 'This space is empty for now. Start exploring to fill it up!',
+      title: "Nothing here yet",
+      description: "This space is empty for now. Start exploring to fill it up!",
     },
   };
 
@@ -186,7 +182,7 @@ export const NoContentEmptyState = ({
       action={
         onAction
           ? {
-              label: actionLabel || 'Get Started',
+              label: actionLabel || "Get Started",
               onClick: onAction,
               icon: <Plus className="mr-2 h-4 w-4" />,
             }
@@ -201,9 +197,9 @@ interface UploadEmptyStateProps {
   acceptedFormats?: string;
 }
 
-export const UploadEmptyState = ({ 
-  onUpload, 
-  acceptedFormats = 'Images, PDFs, or text files' 
+export const UploadEmptyState = ({
+  onUpload,
+  acceptedFormats = "Images, PDFs, or text files",
 }: UploadEmptyStateProps) => {
   return (
     <EmptyState
@@ -211,7 +207,7 @@ export const UploadEmptyState = ({
       title="Upload a file"
       description={`Drag and drop your file here, or click to browse. ${acceptedFormats} accepted.`}
       action={{
-        label: 'Choose File',
+        label: "Choose File",
         onClick: onUpload,
         icon: <Upload className="mr-2 h-4 w-4" />,
       }}
@@ -225,18 +221,10 @@ interface CompactEmptyStateProps {
   className?: string;
 }
 
-export const CompactEmptyState = ({ 
-  message, 
-  icon, 
-  className 
-}: CompactEmptyStateProps) => {
+export const CompactEmptyState = ({ message, icon, className }: CompactEmptyStateProps) => {
   return (
-    <div className={cn('flex flex-col items-center justify-center p-6 text-center', className)}>
-      {icon && (
-        <div className="mb-2 text-muted-foreground">
-          {icon}
-        </div>
-      )}
+    <div className={cn("flex flex-col items-center justify-center p-6 text-center", className)}>
+      {icon && <div className="mb-2 text-muted-foreground">{icon}</div>}
       <p className="text-sm text-muted-foreground">{message}</p>
     </div>
   );

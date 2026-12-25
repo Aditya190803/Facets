@@ -1,17 +1,17 @@
-import Link from 'next/link';
-import Logo from '@/components/Logo';
-import { FACETS } from '@/lib/brand';
+import Link from "next/link";
+import Logo from "@/components/Logo";
+import { FACETS } from "@/lib/brand";
 
-type Mode = 'sign-in' | 'sign-up';
+type Mode = "sign-in" | "sign-up";
 
 const copy: Record<Mode, { title: string; description: string }> = {
-  'sign-in': {
-    title: 'Welcome back',
-    description: 'Sign in to save follows, plans, and verification history',
+  "sign-in": {
+    title: "Welcome back",
+    description: "Sign in to save follows, plans, and verification history",
   },
-  'sign-up': {
-    title: 'Create your account',
-    description: 'Coverage feed, blindspot, and monthly AI verifications on the free tier',
+  "sign-up": {
+    title: "Create your account",
+    description: "Coverage feed, blindspot, and monthly AI verifications on the free tier",
   },
 };
 
@@ -27,7 +27,9 @@ export function AuthWelcomeHeader({ mode }: { mode: Mode }) {
       >
         <Logo size="lg" showText={false} />
       </Link>
-      <p className="text-xs font-medium uppercase tracking-widest text-primary mb-1">{FACETS.name}</p>
+      <p className="text-xs font-medium uppercase tracking-widest text-primary mb-1">
+        {FACETS.name}
+      </p>
       <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
       <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{description}</p>
     </div>

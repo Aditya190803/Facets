@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface SearchHistoryLoadingProps {
   itemCount?: number;
@@ -8,9 +8,7 @@ interface SearchHistoryLoadingProps {
  * Loading skeleton for SearchHistory panel
  * Displays animated placeholder items while loading
  */
-export const SearchHistoryLoading: React.FC<SearchHistoryLoadingProps> = ({
-  itemCount = 3,
-}) => {
+export const SearchHistoryLoading: React.FC<SearchHistoryLoadingProps> = ({ itemCount = 3 }) => {
   return (
     <div className="space-y-3" role="status" aria-label="Loading history">
       {Array.from({ length: itemCount }, (_, i) => (

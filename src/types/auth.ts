@@ -1,6 +1,6 @@
 /**
  * Auth types for the application
- * 
+ *
  * Centralized type definitions for authentication-related data structures.
  * These types are shared between Stack Auth and the application's auth context.
  */
@@ -100,7 +100,7 @@ export interface AuthContextType {
   login: (email: string, password: string) => Promise<AppUser>;
   signup: (email: string, password: string) => Promise<AppUser>;
   logout: () => Promise<void>;
-  socialLogin: (provider: 'google') => Promise<AppUser>;
+  socialLogin: (provider: "google") => Promise<AppUser>;
   resetPassword: (email: string) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -108,7 +108,7 @@ export interface AuthContextType {
 /**
  * OAuth provider types supported
  */
-export type OAuthProvider = 'google' | 'github' | 'facebook';
+export type OAuthProvider = "google" | "github" | "facebook";
 
 /**
  * Auth error with additional context
@@ -116,5 +116,5 @@ export type OAuthProvider = 'google' | 'github' | 'facebook';
 export interface AuthError {
   message: string;
   code?: string | number;
-  type?: 'validation' | 'network' | 'auth' | 'unknown';
+  type?: "validation" | "network" | "auth" | "unknown";
 }

@@ -1,42 +1,45 @@
 # Environment variables — where each value lives
 
-| Section in `.env.local` | Used by | How to set |
-|-------------------------|---------|------------|
-| **LOCAL → Next.js** | `bun dev`, Vercel | Edit `.env.local` or `bun run env:clerk` |
-| **UPLOAD → Convex** | Convex functions | Fill `.env.local` then `bun run convex:env-push`, or Convex Dashboard |
-| **Clerk Dashboard** | Auth + JWT for Convex | UI only (not pasted from `.env.local`) |
-| **Razorpay Dashboard** | Webhooks + API keys | Copy secrets into `.env.local` / Convex as noted |
+| Section in `.env.local` | Used by               | How to set                                                            |
+| ----------------------- | --------------------- | --------------------------------------------------------------------- |
+| **LOCAL → Next.js**     | `bun dev`, Vercel     | Edit `.env.local` or `bun run env:clerk`                              |
+| **UPLOAD → Convex**     | Convex functions      | Fill `.env.local` then `bun run convex:env-push`, or Convex Dashboard |
+| **Clerk Dashboard**     | Auth + JWT for Convex | UI only (not pasted from `.env.local`)                                |
+| **Razorpay Dashboard**  | Webhooks + API keys   | Copy secrets into `.env.local` / Convex as noted                      |
 
 ## LOCAL → Next.js (Vercel uses the same names)
 
-| Variable | Required |
-|----------|----------|
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes |
-| `CLERK_SECRET_KEY` | Yes |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` … | Yes (routes) |
-| `NEXT_PUBLIC_CONVEX_URL` | Yes |
-| `NEXT_PUBLIC_CONVEX_SITE_URL` | Yes (HTTP actions URL) |
-| `CONVEX_DEPLOYMENT` | Yes for `convex` CLI |
-| `NEXT_PUBLIC_SITE_URL` | Optional (SEO, sitemap/robots; default `https://facets.adityamer.dev`) |
-| `RAZORPAY_WEBHOOK_SECRET` | Optional — must match **Razorpay** webhook secret |
-| `CONVEX_WEBHOOK_SHARED_SECRET` | Optional — same value must be on **Convex** (`convex:env-push`) for webhook handler |
-| `NEXT_PUBLIC_EXA_API_KEY` | Optional — web search context before Convex verify ([Exa](https://exa.ai)) |
-| `NEXT_PUBLIC_TAVILY_API_KEY` | Optional — fallback if Exa fails ([Tavily](https://tavily.com)) |
+| Variable                            | Required                                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes                                                                                 |
+| `CLERK_SECRET_KEY`                  | Yes                                                                                 |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` …   | Yes (routes)                                                                        |
+| `NEXT_PUBLIC_CONVEX_URL`            | Yes                                                                                 |
+| `NEXT_PUBLIC_CONVEX_SITE_URL`       | Yes (HTTP actions URL)                                                              |
+| `CONVEX_DEPLOYMENT`                 | Yes for `convex` CLI                                                                |
+| `NEXT_PUBLIC_SITE_URL`              | Optional (SEO, sitemap/robots; default `https://facets.adityamer.dev`)              |
+| `RAZORPAY_WEBHOOK_SECRET`           | Optional — must match **Razorpay** webhook secret                                   |
+| `CONVEX_WEBHOOK_SHARED_SECRET`      | Optional — same value must be on **Convex** (`convex:env-push`) for webhook handler |
+| `NEXT_PUBLIC_EXA_API_KEY`           | Optional — web search context before Convex verify ([Exa](https://exa.ai))          |
+| `NEXT_PUBLIC_TAVILY_API_KEY`        | Optional — fallback if Exa fails ([Tavily](https://tavily.com))                     |
 
 Pull Clerk keys: `bun run env:clerk`  
 Convex URLs: written by `npx convex dev`
 
 ## UPLOAD → Convex (`bun run convex:env-push`)
 
-| Variable | Purpose |
-|----------|---------|
-| `CLERK_JWT_ISSUER_DOMAIN` | Clerk **Frontend API URL** (issuer for JWT template `convex`) |
-| `OPENCODE_API_KEY` | OpenCode Zen — [Big Pickle](https://opencode.ai/docs/zen/) verify |
-| `EXA_API_KEY` | Exa — feed poll cron (`feedPoll.pollFromExa`); can match `NEXT_PUBLIC_EXA_API_KEY` |
-| `BIGPICKLE_MODEL` | Default `big-pickle` |
-| `OPENCODE_ZEN_BASE_URL` | Default `https://opencode.ai/zen/v1` |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Orders + checkout |
-| `RAZORPAY_PRICE_PLUS_INR` / `RAZORPAY_PRICE_PRO_INR` | Plan prices |
+| Variable                                             | Purpose                                                                            |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `CLERK_JWT_ISSUER_DOMAIN`                            | Clerk **Frontend API URL** (issuer for JWT template `convex`)                      |
+| `OPENCODE_API_KEY`                                   | OpenCode Zen — [Big Pickle](https://opencode.ai/docs/zen/) verify                  |
+| `EXA_API_KEY`                                        | Exa — feed poll cron (`feedPoll.pollFromExa`); can match `NEXT_PUBLIC_EXA_API_KEY` |
+| `BIGPICKLE_MODEL`                                    | Default `big-pickle`                                                               |
+| `OPENCODE_ZEN_BASE_URL`                              | Default `https://opencode.ai/zen/v1`                                               |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`            | Orders + checkout                                                                  |
+| `RAZORPAY_PRICE_PLUS_INR` / `RAZORPAY_PRICE_PRO_INR` | Plan prices                                                                        |
+| `RESEND_API_KEY`                                     | Optional — weekly blindspot newsletter email                                       |
+| `RESEND_FROM`                                        | Optional — e.g. `Facets <news@yourdomain>` (default Resend onboarding)             |
+| `SITE_URL`                                           | Optional — links in newsletter (default production site)                           |
 
 Also set **`CONVEX_WEBHOOK_SHARED_SECRET`** on Convex if you use the Razorpay Next webhook (must match LOCAL).
 
@@ -58,10 +61,10 @@ No OpenCode/Razorpay keys go in Clerk.
 
 ## Razorpay Dashboard
 
-| Where | What |
-|-------|------|
+| Where               | What                                                            |
+| ------------------- | --------------------------------------------------------------- |
 | Razorpay → API keys | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` → **UPLOAD → Convex** |
-| Razorpay → Webhooks | Secret → `RAZORPAY_WEBHOOK_SECRET` → **LOCAL → Next** |
+| Razorpay → Webhooks | Secret → `RAZORPAY_WEBHOOK_SECRET` → **LOCAL → Next**           |
 
 ## Vercel (production)
 

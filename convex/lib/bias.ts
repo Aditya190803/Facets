@@ -1,4 +1,4 @@
-import type { BiasLabel } from './aggregationTypes';
+import type { BiasLabel } from "./aggregationTypes";
 
 export function biasSpreadFromLabels(labels: BiasLabel[]): Partial<Record<BiasLabel, number>> {
   const spread: Partial<Record<BiasLabel, number>> = {};

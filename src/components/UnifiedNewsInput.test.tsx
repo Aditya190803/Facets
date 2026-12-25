@@ -1,13 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { BrowserRouter } from 'react-router-dom';
-import UnifiedNewsInput from './UnifiedNewsInput';
+import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { BrowserRouter } from "react-router-dom";
+import UnifiedNewsInput from "./UnifiedNewsInput";
 
 const mockHandleUnifiedInput = vi.fn();
-let mockStatus = 'idle';
+let mockStatus = "idle";
 
-vi.mock('@/context/NewsContext', () => ({
+vi.mock("@/context/NewsContext", () => ({
   useNews: () => ({
     handleUnifiedInput: mockHandleUnifiedInput,
     status: mockStatus,
@@ -21,52 +21,52 @@ const renderComponent = () =>
     </BrowserRouter>,
   );
 
-describe('UnifiedNewsInput Component', () => {
+describe("UnifiedNewsInput Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockStatus = 'idle';
+    mockStatus = "idle";
   });
 
-  describe('Rendering', () => {
-    it('renders the textarea', () => {
+  describe("Rendering", () => {
+    it("renders the textarea", () => {
       renderComponent();
-      expect(screen.getByRole('textbox')).toBeInTheDocument();
+      expect(screen.getByRole("textbox")).toBeInTheDocument();
     });
 
-    it('renders the verify button', () => {
+    it("renders the verify button", () => {
       renderComponent();
-      expect(screen.getByRole('button', { name: /verify/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /verify/i })).toBeInTheDocument();
     });
 
-    it('shows placeholder text', () => {
+    it("shows placeholder text", () => {
       renderComponent();
       expect(screen.getByPlaceholderText(/paste a link/i)).toBeInTheDocument();
     });
   });
 
-  describe('Input Handling', () => {
-    it('updates input value when typing', async () => {
+  describe("Input Handling", () => {
+    it("updates input value when typing", async () => {
       const user = userEvent.setup();
       renderComponent();
-      const textarea = screen.getByRole('textbox');
-      await user.type(textarea, 'Test news content');
-      expect(textarea).toHaveValue('Test news content');
+      const textarea = screen.getByRole("textbox");
+      await user.type(textarea, "Test news content");
+      expect(textarea).toHaveValue("Test news content");
     });
 
-    it('detects URL input and shows indicator', async () => {
+    it("detects URL input and shows indicator", async () => {
       const user = userEvent.setup();
       renderComponent();
-      const textarea = screen.getByRole('textbox');
-      await user.type(textarea, 'https://example.com/article');
+      const textarea = screen.getByRole("textbox");
+      await user.type(textarea, "https://example.com/article");
       expect(screen.getByText(/url detected/i)).toBeInTheDocument();
     });
   });
 
-  describe('Form Submission', () => {
-    it('shows error or disables when submitting empty input', async () => {
+  describe("Form Submission", () => {
+    it("shows error or disables when submitting empty input", async () => {
       const user = userEvent.setup();
       renderComponent();
-      const submitButton = screen.getByRole('button', { name: /verify/i });
+      const submitButton = screen.getByRole("button", { name: /verify/i });
       await user.click(submitButton);
       await waitFor(() => {
         const errorMessage = screen.queryByText(/enter something/i);
@@ -75,44 +75,44 @@ describe('UnifiedNewsInput Component', () => {
       });
     });
 
-    it('calls handleUnifiedInput on valid submission', async () => {
+    it("calls handleUnifiedInput on valid submission", async () => {
       const user = userEvent.setup();
       mockHandleUnifiedInput.mockResolvedValue(undefined);
       renderComponent();
-      const textarea = screen.getByRole('textbox');
-      await user.type(textarea, 'Some news to verify');
-      await user.click(screen.getByRole('button', { name: /verify/i }));
+      const textarea = screen.getByRole("textbox");
+      await user.type(textarea, "Some news to verify");
+      await user.click(screen.getByRole("button", { name: /verify/i }));
       await waitFor(() => {
-        expect(mockHandleUnifiedInput).toHaveBeenCalledWith('Some news to verify');
+        expect(mockHandleUnifiedInput).toHaveBeenCalledWith("Some news to verify");
       });
     });
 
-    it('disables button while processing', () => {
-      mockStatus = 'verifying';
+    it("disables button while processing", () => {
+      mockStatus = "verifying";
       renderComponent();
-      expect(screen.getByRole('button', { name: /checking/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /checking/i })).toBeDisabled();
     });
   });
 
-  describe('Keyboard Shortcuts', () => {
-    it('submits on Ctrl+Enter', async () => {
+  describe("Keyboard Shortcuts", () => {
+    it("submits on Ctrl+Enter", async () => {
       const user = userEvent.setup();
       mockHandleUnifiedInput.mockResolvedValue(undefined);
       renderComponent();
-      const textarea = screen.getByRole('textbox');
-      await user.type(textarea, 'Test content');
-      fireEvent.keyDown(textarea, { key: 'Enter', ctrlKey: true });
+      const textarea = screen.getByRole("textbox");
+      await user.type(textarea, "Test content");
+      fireEvent.keyDown(textarea, { key: "Enter", ctrlKey: true });
       await waitFor(() => expect(mockHandleUnifiedInput).toHaveBeenCalled());
     });
   });
 
-  describe('Error Handling', () => {
-    it('displays error when handleUnifiedInput fails', async () => {
+  describe("Error Handling", () => {
+    it("displays error when handleUnifiedInput fails", async () => {
       const user = userEvent.setup();
-      mockHandleUnifiedInput.mockRejectedValue(new Error('API Error'));
+      mockHandleUnifiedInput.mockRejectedValue(new Error("API Error"));
       renderComponent();
-      await user.type(screen.getByRole('textbox'), 'Test content');
-      await user.click(screen.getByRole('button', { name: /verify/i }));
+      await user.type(screen.getByRole("textbox"), "Test content");
+      await user.click(screen.getByRole("button", { name: /verify/i }));
       await waitFor(() => expect(screen.getByText(/server error/i)).toBeInTheDocument());
     });
   });

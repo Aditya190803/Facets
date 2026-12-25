@@ -1,18 +1,18 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from "@/components/ui/skeleton";
 
 type AuthFormSkeletonProps = {
-  mode?: 'sign-in' | 'sign-up';
+  mode?: "sign-in" | "sign-up";
 };
 
 /** Form placeholder while Clerk hydrates (header is shown separately). */
-export function AuthFormSkeleton({ mode = 'sign-in' }: AuthFormSkeletonProps) {
+export function AuthFormSkeleton({ mode = "sign-in" }: AuthFormSkeletonProps) {
   const fieldCount = 2;
 
   return (
     <div
       className="space-y-4 pt-5"
       aria-busy="true"
-      aria-label={mode === 'sign-up' ? 'Loading sign up' : 'Loading sign in'}
+      aria-label={mode === "sign-up" ? "Loading sign up" : "Loading sign in"}
     >
       <div className="flex gap-3">
         <Skeleton className="h-10 flex-1 rounded-lg" />

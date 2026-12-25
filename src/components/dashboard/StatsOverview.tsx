@@ -1,6 +1,6 @@
-import React from 'react';
-import { Card } from '@/components/ui/card';
-import { CheckCircle, XCircle, HelpCircle } from 'lucide-react';
+import React from "react";
+import { Card } from "@/components/ui/card";
+import { CheckCircle, XCircle, HelpCircle } from "lucide-react";
 
 interface StatsOverviewProps {
   total: number;
@@ -9,7 +9,12 @@ interface StatsOverviewProps {
   uncertainCount: number;
 }
 
-const StatsOverview: React.FC<StatsOverviewProps> = ({ total, trueCount, falseCount, uncertainCount }) => {
+const StatsOverview: React.FC<StatsOverviewProps> = ({
+  total,
+  trueCount,
+  falseCount,
+  uncertainCount,
+}) => {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
       <Card className="p-5">

@@ -1,5 +1,5 @@
-import { defineSchema, defineTable } from 'convex/server';
-import { v } from 'convex/values';
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
 
 export default defineSchema({
   outlets: defineTable({
@@ -10,11 +10,11 @@ export default defineSchema({
     factuality: v.string(),
     ratingSource: v.optional(v.string()),
     ownershipCategory: v.optional(v.string()),
-  }).index('by_externalId', ['externalId']),
+  }).index("by_externalId", ["externalId"]),
 
   feeds: defineTable({
     externalId: v.string(),
-    outletId: v.id('outlets'),
+    outletId: v.id("outlets"),
     url: v.string(),
     pollIntervalSec: v.number(),
     lastEtag: v.optional(v.string()),
@@ -23,12 +23,12 @@ export default defineSchema({
     lastError: v.optional(v.string()),
     enabled: v.boolean(),
   })
-    .index('by_externalId', ['externalId'])
-    .index('by_url', ['url']),
+    .index("by_externalId", ["externalId"])
+    .index("by_url", ["url"]),
 
   articles: defineTable({
-    feedId: v.id('feeds'),
-    outletId: v.id('outlets'),
+    feedId: v.id("feeds"),
+    outletId: v.id("outlets"),
     guid: v.string(),
     url: v.string(),
     title: v.string(),
@@ -37,8 +37,8 @@ export default defineSchema({
     fetchedAt: v.number(),
     contentHash: v.string(),
   })
-    .index('by_feed_guid', ['feedId', 'guid'])
-    .index('by_published', ['publishedAt']),
+    .index("by_feed_guid", ["feedId", "guid"])
+    .index("by_published", ["publishedAt"]),
 
   storyClusters: defineTable({
     canonicalTitle: v.string(),
@@ -51,38 +51,38 @@ export default defineSchema({
     biasCompareAt: v.optional(v.number()),
     searchText: v.optional(v.string()),
   })
-    .index('by_slug', ['slug'])
-    .index('by_lastUpdated', ['lastUpdatedAt'])
-    .index('by_blindspot', ['blindspotSide', 'lastUpdatedAt']),
+    .index("by_slug", ["slug"])
+    .index("by_lastUpdated", ["lastUpdatedAt"])
+    .index("by_blindspot", ["blindspotSide", "lastUpdatedAt"]),
 
   storyArticles: defineTable({
-    storyId: v.id('storyClusters'),
-    articleId: v.id('articles'),
+    storyId: v.id("storyClusters"),
+    articleId: v.id("articles"),
     relevanceScore: v.optional(v.number()),
   })
-    .index('by_story', ['storyId'])
-    .index('by_article', ['articleId']),
+    .index("by_story", ["storyId"])
+    .index("by_article", ["articleId"]),
 
   userFollows: defineTable({
     userId: v.string(),
-    outletId: v.id('outlets'),
+    outletId: v.id("outlets"),
   })
-    .index('by_user', ['userId'])
-    .index('by_user_outlet', ['userId', 'outletId']),
+    .index("by_user", ["userId"])
+    .index("by_user_outlet", ["userId", "outletId"]),
 
   userBiasProfile: defineTable({
     userId: v.string(),
     selfReportedLean: v.optional(v.string()),
     updatedAt: v.number(),
-  }).index('by_user', ['userId']),
+  }).index("by_user", ["userId"]),
 
   userTopicFollows: defineTable({
     userId: v.string(),
     topic: v.string(),
     createdAt: v.number(),
   })
-    .index('by_user', ['userId'])
-    .index('by_user_topic', ['userId', 'topic']),
+    .index("by_user", ["userId"])
+    .index("by_user_topic", ["userId", "topic"]),
 
   subscriptions: defineTable({
     userId: v.string(),
@@ -90,7 +90,7 @@ export default defineSchema({
     status: v.string(),
     razorpayCustomerId: v.optional(v.string()),
     currentPeriodEnd: v.optional(v.number()),
-  }).index('by_user', ['userId']),
+  }).index("by_user", ["userId"]),
 
   paymentEvents: defineTable({
     paymentId: v.string(),
@@ -98,11 +98,11 @@ export default defineSchema({
     plan: v.string(),
     amountPaise: v.number(),
     processedAt: v.number(),
-  }).index('by_paymentId', ['paymentId']),
+  }).index("by_paymentId", ["paymentId"]),
 
   verifications: defineTable({
     userId: v.optional(v.string()),
-    storyId: v.optional(v.id('storyClusters')),
+    storyId: v.optional(v.id("storyClusters")),
     slug: v.optional(v.string()),
     contentHash: v.string(),
     veracity: v.string(),
@@ -110,8 +110,48 @@ export default defineSchema({
     resultJson: v.string(),
     createdAt: v.number(),
   })
-    .index('by_user', ['userId'])
-    .index('by_user_created', ['userId', 'createdAt'])
-    .index('by_contentHash', ['contentHash'])
-    .index('by_slug', ['slug']),
+    .index("by_user", ["userId"])
+    .index("by_user_created", ["userId", "createdAt"])
+    .index("by_contentHash", ["contentHash"])
+    .index("by_slug", ["slug"]),
+
+  ratingDisputes: defineTable({
+    userId: v.string(),
+    outletDomain: v.string(),
+    outletExternalId: v.optional(v.string()),
+    proposedBias: v.optional(v.string()),
+    proposedFactuality: v.optional(v.string()),
+    note: v.string(),
+    status: v.string(), // open | reviewed | applied | rejected
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_status", ["status", "createdAt"]),
+
+  topicAlerts: defineTable({
+    userId: v.string(),
+    topic: v.string(),
+    storyId: v.id("storyClusters"),
+    storySlug: v.string(),
+    storyTitle: v.string(),
+    createdAt: v.number(),
+    readAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId", "createdAt"])
+    .index("by_user_story_topic", ["userId", "storyId", "topic"]),
+
+  newsletterSubs: defineTable({
+    userId: v.string(),
+    email: v.optional(v.string()),
+    enabled: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_user", ["userId"]),
+
+  newsletterDigests: defineTable({
+    weekKey: v.string(),
+    bodyJson: v.string(),
+    createdAt: v.number(),
+    sentAt: v.optional(v.number()),
+    sendStatus: v.optional(v.string()), // stored | sent | skipped_no_key | partial
+  }).index("by_weekKey", ["weekKey"]),
 });

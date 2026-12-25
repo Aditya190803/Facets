@@ -1,7 +1,7 @@
-import { CheckCircle, Search, X, RefreshCw } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { SearchHistoryItem } from '@/types/news';
+import { CheckCircle, Search, X, RefreshCw } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { SearchHistoryItem } from "@/types/news";
 
 interface SearchHistoryItemCardProps {
   item: SearchHistoryItem;
@@ -18,8 +18,8 @@ function formatTimeAgo(timestamp: string): string {
   const date = new Date(timestamp);
   const now = new Date();
   const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-  
-  if (diffInHours < 1) return 'Just now';
+
+  if (diffInHours < 1) return "Just now";
   if (diffInHours < 24) return `${diffInHours}h ago`;
   const diffInDays = Math.floor(diffInHours / 24);
   if (diffInDays < 7) return `${diffInDays}d ago`;
@@ -38,7 +38,7 @@ export const SearchHistoryItemCard: React.FC<SearchHistoryItemCardProps> = ({
   onDeleteItem,
 }) => {
   const isDeleting = deletingId === item.id;
-  const isVerification = item.resultType === 'verification';
+  const isVerification = item.resultType === "verification";
 
   return (
     <div
@@ -48,12 +48,12 @@ export const SearchHistoryItemCard: React.FC<SearchHistoryItemCardProps> = ({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           onItemClick(item);
         }
       }}
-      aria-label={`${isVerification ? 'Verification' : 'Search'}: ${item.query}`}
+      aria-label={`${isVerification ? "Verification" : "Search"}: ${item.query}`}
     >
       {item.id && (
         <Button
@@ -64,14 +64,10 @@ export const SearchHistoryItemCard: React.FC<SearchHistoryItemCardProps> = ({
           disabled={isDeleting}
           aria-label="Delete this item"
         >
-          {isDeleting ? (
-            <RefreshCw className="h-3 w-3 animate-spin" />
-          ) : (
-            <X className="h-3 w-3" />
-          )}
+          {isDeleting ? <RefreshCw className="h-3 w-3 animate-spin" /> : <X className="h-3 w-3" />}
         </Button>
       )}
-      
+
       <div className="flex items-start gap-2 pr-6">
         {isVerification ? (
           <CheckCircle className="h-4 w-4 text-secondary flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -83,17 +79,15 @@ export const SearchHistoryItemCard: React.FC<SearchHistoryItemCardProps> = ({
             {item.query}
           </p>
           <div className="flex items-center gap-2 mt-1.5">
-            <span className={cn(
-              "text-xs px-2 py-0.5 rounded-full",
-              isVerification 
-                ? "bg-secondary/10 text-secondary"
-                : "bg-primary/10 text-primary"
-            )}>
-              {isVerification ? 'Verified' : 'Search'}
+            <span
+              className={cn(
+                "text-xs px-2 py-0.5 rounded-full",
+                isVerification ? "bg-secondary/10 text-secondary" : "bg-primary/10 text-primary",
+              )}
+            >
+              {isVerification ? "Verified" : "Search"}
             </span>
-            <span className="text-xs text-muted-foreground">
-              {formatTimeAgo(item.timestamp)}
-            </span>
+            <span className="text-xs text-muted-foreground">{formatTimeAgo(item.timestamp)}</span>
           </div>
         </div>
       </div>

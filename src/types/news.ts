@@ -1,7 +1,18 @@
-
-export type VerificationStatus = 'idle' | 'searching' | 'ranking' | 'verifying' | 'verified' | 'error';
-export type NewsVeracity = 'true' | 'false' | 'unverified' | 'partially-true' | 'verified' | 'misleading';
-export type MediaType = 'image' | 'audio' | 'video' | 'text';
+export type VerificationStatus =
+  | "idle"
+  | "searching"
+  | "ranking"
+  | "verifying"
+  | "verified"
+  | "error";
+export type NewsVeracity =
+  | "true"
+  | "false"
+  | "unverified"
+  | "partially-true"
+  | "verified"
+  | "misleading";
+export type MediaType = "image" | "audio" | "video" | "text";
 
 export interface MediaFile {
   file: File;
@@ -67,7 +78,7 @@ export interface VerificationResult {
   correctedInfo?: string;
   sentiment?: {
     score: number; // -1 to 1
-    label: 'positive' | 'negative' | 'neutral' | 'inflammatory';
+    label: "positive" | "negative" | "neutral" | "inflammatory";
     emotionalTone: string;
   };
   mediaAnalysis?: {
@@ -105,7 +116,7 @@ export interface VerificationDocument {
   queryCount?: number;
   isCurated?: boolean;
   curatedAt?: string | null;
-  verificationDepth?: 'standard' | 'deep';
+  verificationDepth?: "standard" | "deep";
 }
 
 export interface SearchHistoryItem {
@@ -115,7 +126,7 @@ export interface SearchHistoryItem {
   timestamp: string;
   articleUrl?: string;
   articleTitle?: string;
-  resultType: 'search' | 'verification';
+  resultType: "search" | "verification";
   slug?: string;
   veracity?: string;
   confidence?: number;

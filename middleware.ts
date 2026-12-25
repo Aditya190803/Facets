@@ -1,20 +1,24 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 const isPublicRoute = createRouteMatcher([
-  '/',
-  '/feed(.*)',
-  '/story(.*)',
-  '/about(.*)',
-  '/how-it-works(.*)',
-  '/methodology(.*)',
-  '/legal(.*)',
-  '/pricing(.*)',
-  '/sign-in(.*)',
-  '/sign-up(.*)',
-  '/login(.*)',
-  '/api/webhooks(.*)',
-  '/search-results(.*)',
-  '/result(.*)',
+  "/",
+  "/feed(.*)",
+  "/story(.*)",
+  "/about(.*)",
+  "/how-it-works(.*)",
+  "/methodology(.*)",
+  "/legal(.*)",
+  "/pricing(.*)",
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/login(.*)",
+  "/api/webhooks(.*)",
+  "/api/outlets(.*)",
+  "/search-results(.*)",
+  "/result(.*)",
+  "/sw.js",
+  "/manifest.webmanifest",
+  "/manifest.json",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
@@ -25,8 +29,8 @@ export default clerkMiddleware(async (auth, req) => {
 
 export const config = {
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    '/(api|trpc)(.*)',
-    '/__clerk/:path*',
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+    "/__clerk/:path*",
   ],
 };

@@ -1,11 +1,11 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MarketingShell } from '@/components/marketing/MarketingShell';
-import { PageHero } from '@/components/marketing/PageHero';
-import { PageSection } from '@/components/marketing/PageSection';
-import { RelatedLinks } from '@/components/marketing/RelatedLinks';
-import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { isConvexBackend } from '@/services/aggregation';
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { PageHero } from "@/components/marketing/PageHero";
+import { PageSection } from "@/components/marketing/PageSection";
+import { RelatedLinks } from "@/components/marketing/RelatedLinks";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { isConvexBackend } from "@/services/aggregation";
 import {
   confirmRazorpayPayment,
   createRazorpayOrder,
@@ -13,13 +13,13 @@ import {
   fetchEntitlements,
   type BillingPlansResponse,
   type PlanCatalogItem,
-} from '@/services/aggregation';
-import { useAuth } from '@/context/AuthContext';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useToast } from '@/hooks/use-toast';
-import { Check, Sparkles } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { FACETS } from '@/lib/brand';
+} from "@/services/aggregation";
+import { useAuth } from "@/context/AuthContext";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { Check, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { FACETS } from "@/lib/brand";
 
 declare global {
   interface Window {
@@ -28,19 +28,31 @@ declare global {
 }
 
 const FALLBACK_CATALOG: PlanCatalogItem[] = [
-  { id: 'free', name: 'Free', priceInr: 0, interval: 'month', tagline: 'Try coverage + limited verify' },
   {
-    id: 'plus',
-    name: 'Plus',
+    id: "free",
+    name: "Free",
+    priceInr: 0,
+    interval: "month",
+    tagline: "Try coverage + limited verify",
+  },
+  {
+    id: "plus",
+    name: "Plus",
     priceInr: 299,
-    interval: 'month',
-    tagline: 'Blindspot insights + more verify',
+    interval: "month",
+    tagline: "Blindspot insights + more verify",
     highlighted: true,
   },
-  { id: 'pro', name: 'Pro', priceInr: 799, interval: 'month', tagline: 'Power readers & heavy fact-check' },
+  {
+    id: "pro",
+    name: "Pro",
+    priceInr: 799,
+    interval: "month",
+    tagline: "Power readers & heavy fact-check",
+  },
 ];
 
-const FALLBACK_LIMITS: BillingPlansResponse['plans'] = {
+const FALLBACK_LIMITS: BillingPlansResponse["plans"] = {
   free: { verificationsPerMonth: 5, customFeeds: 3, blindspot: false },
   plus: { verificationsPerMonth: 50, customFeeds: 25, blindspot: true },
   pro: { verificationsPerMonth: 500, customFeeds: 9999, blindspot: true },
@@ -49,24 +61,28 @@ const FALLBACK_LIMITS: BillingPlansResponse['plans'] = {
 function loadRazorpayScript(): Promise<void> {
   if (window.Razorpay) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error('Razorpay script failed'));
+    s.onerror = () => reject(new Error("Razorpay script failed"));
     document.body.appendChild(s);
   });
 }
 
 function formatInr(n: unknown) {
   const v = Number(n);
-  if (!Number.isFinite(v)) return '—';
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v);
+  if (!Number.isFinite(v)) return "—";
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(v);
 }
 
 type PlanLimitsRow = { verificationsPerMonth: number; customFeeds: number; blindspot: boolean };
 
 function normLimits(raw: unknown): PlanLimitsRow | null {
-  if (!raw || typeof raw !== 'object') return null;
+  if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   return {
     verificationsPerMonth: Number(o.verificationsPerMonth) || 0,
@@ -81,23 +97,23 @@ function featureList(limits: PlanLimitsRow): string[] {
   return [
     `${v} AI verifications / month`,
     `${f} custom feed slots`,
-    limits.blindspot ? 'Blindspot & coverage insights' : 'No blindspot insights',
-    'Multi-source story feed',
-    'Bias coverage bar per story',
+    limits.blindspot ? "Blindspot & coverage insights" : "No blindspot insights",
+    "Multi-source story feed",
+    "Bias coverage bar per story",
   ];
 }
 
 function normCatalogItem(raw: unknown): PlanCatalogItem | null {
-  if (!raw || typeof raw !== 'object') return null;
+  if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
-  const id = String(o.id ?? '');
+  const id = String(o.id ?? "");
   if (!id) return null;
   return {
     id,
     name: String(o.name ?? id),
     priceInr: Number(o.priceInr) || 0,
-    interval: String(o.interval ?? 'month'),
-    tagline: String(o.tagline ?? ''),
+    interval: String(o.interval ?? "month"),
+    tagline: String(o.tagline ?? ""),
     highlighted: Boolean(o.highlighted),
   };
 }
@@ -115,8 +131,8 @@ const Pricing = () => {
   const [params] = useSearchParams();
   const { toast } = useToast();
 
-  const loginRedirect = (plan?: 'plus' | 'pro') => {
-    const dest = plan ? `/pricing?plan=${plan}` : '/pricing';
+  const loginRedirect = (plan?: "plus" | "pro") => {
+    const dest = plan ? `/pricing?plan=${plan}` : "/pricing";
     navigate(`/sign-in?${new URLSearchParams({ redirect_url: dest }).toString()}`);
   };
 
@@ -126,7 +142,7 @@ const Pricing = () => {
       if (!e) return;
       const cap = Number(e.limits?.verificationsPerMonth) || 1;
       setEnt({
-        plan: String(e.plan ?? 'free'),
+        plan: String(e.plan ?? "free"),
         verificationsUsedThisMonth: Number(e.verificationsUsedThisMonth) || 0,
         limits: { verificationsPerMonth: cap, blindspot: Boolean(e.limits?.blindspot) },
       });
@@ -134,8 +150,8 @@ const Pricing = () => {
   }, [currentUser]);
 
   useEffect(() => {
-    if (params.get('success')) {
-      toast({ title: 'Payment received', description: 'Your plan will update shortly.' });
+    if (params.get("success")) {
+      toast({ title: "Payment received", description: "Your plan will update shortly." });
     }
   }, [params, toast]);
 
@@ -147,15 +163,16 @@ const Pricing = () => {
 
   const resumedCheckout = useRef(false);
   useEffect(() => {
-    const plan = params.get('plan');
-    if (resumedCheckout.current || !currentUser?.email || (plan !== 'plus' && plan !== 'pro')) return;
+    const plan = params.get("plan");
+    if (resumedCheckout.current || !currentUser?.email || (plan !== "plus" && plan !== "pro"))
+      return;
     resumedCheckout.current = true;
-    navigate('/pricing', { replace: true });
+    navigate("/pricing", { replace: true });
     void payWithRazorpay(plan);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser?.email, params.get('plan')]);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.email, params.get("plan")]);
 
-  const payWithRazorpay = async (plan: 'plus' | 'pro') => {
+  const payWithRazorpay = async (plan: "plus" | "pro") => {
     if (!currentUser?.email) {
       loginRedirect(plan);
       return;
@@ -165,23 +182,27 @@ const Pricing = () => {
       await loadRazorpayScript();
       const order = await createRazorpayOrder(plan);
       if (!order?.keyId) {
-        toast({ title: 'Billing unavailable', description: 'Set RAZORPAY_KEY_ID on the API.', variant: 'destructive' });
+        toast({
+          title: "Billing unavailable",
+          description: "Set RAZORPAY_KEY_ID on the API.",
+          variant: "destructive",
+        });
         setPaying(null);
         return;
       }
 
       const Rzp = window.Razorpay;
-      if (!Rzp) throw new Error('Razorpay not loaded');
+      if (!Rzp) throw new Error("Razorpay not loaded");
 
       const rzp = new Rzp({
         key: order.keyId,
         amount: Number(order.amount),
-        currency: String(order.currency ?? 'INR'),
+        currency: String(order.currency ?? "INR"),
         name: FACETS.name,
         description: `${String(order.planName)} — monthly`,
         order_id: String(order.orderId),
         prefill: { email: currentUser.email, name: currentUser.displayName ?? undefined },
-        theme: { color: '#0f172a' },
+        theme: { color: "#0f172a" },
         handler: async (response: {
           razorpay_payment_id: string;
           razorpay_order_id: string;
@@ -194,10 +215,10 @@ const Pricing = () => {
             plan,
           });
           if (ok) {
-            toast({ title: 'Subscribed', description: `You're on ${String(order.planName)}.` });
+            toast({ title: "Subscribed", description: `You're on ${String(order.planName)}.` });
             refreshEnt();
           } else {
-            toast({ title: 'Confirmation failed', variant: 'destructive' });
+            toast({ title: "Confirmation failed", variant: "destructive" });
           }
           setPaying(null);
         },
@@ -205,7 +226,7 @@ const Pricing = () => {
       });
       rzp.open();
     } catch {
-      toast({ title: 'Payment error', variant: 'destructive' });
+      toast({ title: "Payment error", variant: "destructive" });
       setPaying(null);
     }
   };
@@ -242,7 +263,8 @@ const Pricing = () => {
             <Progress
               value={Math.min(
                 100,
-                (ent.verificationsUsedThisMonth / Math.max(1, ent.limits.verificationsPerMonth)) * 100,
+                (ent.verificationsUsedThisMonth / Math.max(1, ent.limits.verificationsPerMonth)) *
+                  100,
               )}
               className="h-2"
             />
@@ -253,14 +275,14 @@ const Pricing = () => {
           {catalog.map((item) => {
             const p = normLimits(limits[item.id as keyof typeof limits]);
             const isCurrent = ent?.plan === item.id;
-            const isFree = item.id === 'free';
+            const isFree = item.id === "free";
             const price = Number(item.priceInr) || 0;
             return (
               <div
                 key={item.id}
                 className={cn(
-                  'relative flex flex-col rounded-lg border border-border p-6 bg-card',
-                  item.highlighted && 'border-primary/40',
+                  "relative flex flex-col rounded-lg border border-border p-6 bg-card",
+                  item.highlighted && "border-primary/40",
                 )}
               >
                 {item.highlighted ? (
@@ -269,13 +291,17 @@ const Pricing = () => {
                   </span>
                 ) : null}
                 {isCurrent ? (
-                  <span className="absolute top-4 right-4 text-xs font-medium text-primary">Current</span>
+                  <span className="absolute top-4 right-4 text-xs font-medium text-primary">
+                    Current
+                  </span>
                 ) : null}
                 <h2 className="text-xl font-semibold">{item.name}</h2>
                 <p className="text-sm text-muted-foreground mt-1 min-h-[2.5rem]">{item.tagline}</p>
                 <p className="mt-4 text-3xl font-bold">
-                  {price === 0 ? 'Free' : formatInr(price)}
-                  {price > 0 ? <span className="text-sm font-normal text-muted-foreground"> / mo</span> : null}
+                  {price === 0 ? "Free" : formatInr(price)}
+                  {price > 0 ? (
+                    <span className="text-sm font-normal text-muted-foreground"> / mo</span>
+                  ) : null}
                 </p>
                 {p ? (
                   <ul className="mt-6 space-y-2 flex-1 text-sm">
@@ -289,7 +315,7 @@ const Pricing = () => {
                 ) : null}
                 <Button
                   className="mt-6 w-full"
-                  variant={item.highlighted ? 'default' : 'outline'}
+                  variant={item.highlighted ? "default" : "outline"}
                   disabled={
                     isFree ||
                     isCurrent ||
@@ -298,7 +324,7 @@ const Pricing = () => {
                   }
                   onClick={() => {
                     if (isFree || isCurrent) return;
-                    const plan = item.id as 'plus' | 'pro';
+                    const plan = item.id as "plus" | "pro";
                     if (!currentUser) {
                       loginRedirect(plan);
                       return;
@@ -307,16 +333,16 @@ const Pricing = () => {
                   }}
                 >
                   {!currentUser
-                    ? 'Sign in & subscribe'
+                    ? "Sign in & subscribe"
                     : isCurrent
-                      ? 'Current plan'
+                      ? "Current plan"
                       : isFree
-                        ? 'Included'
+                        ? "Included"
                         : paying === item.id
-                          ? 'Opening…'
+                          ? "Opening…"
                           : razorpayConfigured
-                            ? 'Pay with Razorpay'
-                            : 'Configure Razorpay on API'}
+                            ? "Pay with Razorpay"
+                            : "Configure Razorpay on API"}
                 </Button>
               </div>
             );
@@ -324,15 +350,17 @@ const Pricing = () => {
         </div>
 
         {razorpayConfigured ? (
-          <p className="text-center text-xs text-muted-foreground mt-8">Payments processed by Razorpay</p>
+          <p className="text-center text-xs text-muted-foreground mt-8">
+            Payments processed by Razorpay
+          </p>
         ) : null}
       </PageSection>
 
       <RelatedLinks
         links={[
-          { to: '/feed', label: 'Feed' },
-          { to: '/following', label: 'Following' },
-          { to: '/legal', label: 'Legal' },
+          { to: "/feed", label: "Feed" },
+          { to: "/following", label: "Following" },
+          { to: "/legal", label: "Legal" },
         ]}
       />
     </MarketingShell>

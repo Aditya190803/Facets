@@ -1,5 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useCallback, ReactNode, useRef } from 'react';
+/* oxlint-disable react-refresh/only-export-components */
+import { createContext, useContext, useCallback, ReactNode, useRef } from "react";
 
 interface SearchHistoryContextType {
   refreshSearchHistory: () => void;
@@ -49,9 +49,5 @@ export const SearchHistoryProvider = ({ children }: SearchHistoryProviderProps) 
     unregisterRefreshFunction,
   };
 
-  return (
-    <SearchHistoryContext.Provider value={value}>
-      {children}
-    </SearchHistoryContext.Provider>
-  );
+  return <SearchHistoryContext.Provider value={value}>{children}</SearchHistoryContext.Provider>;
 };

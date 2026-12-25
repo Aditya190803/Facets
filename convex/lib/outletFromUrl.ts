@@ -1,8 +1,8 @@
-import { OUTLET_SEED } from '../seedData';
+import { OUTLET_SEED } from "../seedData";
 
 export function hostFromUrl(url: string): string | null {
   try {
-    return new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
+    return new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
   } catch {
     return null;
   }

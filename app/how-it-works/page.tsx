@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import HowItWorks from '@/views/HowItWorks';
+import HowItWorks from "@/views/HowItWorks";
 
 export default function HowItWorksPage() {
   return <HowItWorks />;

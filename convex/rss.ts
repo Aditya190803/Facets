@@ -1,18 +1,18 @@
-'use node';
+"use node";
 
-import { internalAction } from './_generated/server';
-import { internal } from './_generated/api';
-import Parser from 'rss-parser';
-import { createHash } from 'crypto';
-import { cleanHeadline, isLikelyNewsHeadline } from './lib/headline';
+import { internalAction } from "./_generated/server";
+import { internal } from "./_generated/api";
+import Parser from "rss-parser";
+import { createHash } from "crypto";
+import { cleanHeadline, isLikelyNewsHeadline } from "./lib/headline";
 
 const parser = new Parser({
   timeout: 20_000,
-  headers: { 'User-Agent': 'Facets/0.1 (+https://github.com/Aditya190803/Facets)' },
+  headers: { "User-Agent": "Facets/0.1 (+https://github.com/Aditya190803/Facets)" },
 });
 
 function hashContent(title: string, url: string): string {
-  return createHash('sha256').update(`${title}|${url}`).digest('hex').slice(0, 32);
+  return createHash("sha256").update(`${title}|${url}`).digest("hex").slice(0, 32);
 }
 
 export const pollAll = internalAction({

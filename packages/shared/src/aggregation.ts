@@ -1,14 +1,8 @@
 /** RSS / story / outlet types for aggregation API. */
 
-export type BiasLabel =
-  | 'left'
-  | 'center-left'
-  | 'center'
-  | 'center-right'
-  | 'right'
-  | 'unknown';
+export type BiasLabel = "left" | "center-left" | "center" | "center-right" | "right" | "unknown";
 
-export type FactualityTier = 'high' | 'mixed' | 'low' | 'unknown';
+export type FactualityTier = "high" | "mixed" | "low" | "unknown";
 
 export interface OutletDto {
   id: string;
@@ -32,7 +26,7 @@ export interface ArticleDto {
 /** One story cluster; Phase 0 may have a single source per story. */
 export interface BlindspotDto {
   message: string;
-  storyHeavySide: 'left' | 'right' | 'balanced';
+  storyHeavySide: "left" | "right" | "balanced";
 }
 
 export interface StoryDto {

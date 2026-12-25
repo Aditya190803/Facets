@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  verificationRateLimiter,
-  searchRateLimiter,
-  authRateLimiter,
-} from "@/lib/rateLimiter";
+import { verificationRateLimiter, searchRateLimiter, authRateLimiter } from "@/lib/rateLimiter";
 
 interface RateLimitStatus {
   type: "verification" | "search" | "auth";
@@ -132,9 +128,7 @@ export const RateLimitStatus = ({ showDetails = false }: RateLimitStatusProps) =
               </div>
               <div className="text-sm space-y-1">
                 <div>Remaining: {status.remaining}</div>
-                {status.resetIn && (
-                  <div>Reset in: {Math.ceil(status.resetIn / 1000)}s</div>
-                )}
+                {status.resetIn && <div>Reset in: {Math.ceil(status.resetIn / 1000)}s</div>}
               </div>
             </div>
           ))}

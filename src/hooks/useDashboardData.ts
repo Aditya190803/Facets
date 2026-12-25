@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
-import { fetchUserVerificationsForDashboard } from '@/services/aggregation';
-import { logger } from '@/lib/logger';
-import { SearchHistoryItem } from '@/types/news';
+import { useState, useEffect, useCallback } from "react";
+import { fetchUserVerificationsForDashboard } from "@/services/aggregation";
+import { logger } from "@/lib/logger";
+import { SearchHistoryItem } from "@/types/news";
 
 interface DashboardStats {
   totalVerifications: number;
@@ -12,13 +12,15 @@ interface DashboardStats {
 }
 
 function countByVeracity(verifications: SearchHistoryItem[]) {
-  const trueCount = verifications.filter((v) => v.veracity?.toLowerCase().includes('true')).length;
-  const falseCount = verifications.filter((v) => v.veracity?.toLowerCase().includes('false')).length;
+  const trueCount = verifications.filter((v) => v.veracity?.toLowerCase().includes("true")).length;
+  const falseCount = verifications.filter((v) =>
+    v.veracity?.toLowerCase().includes("false"),
+  ).length;
   const uncertainCount = verifications.filter(
     (v) =>
-      v.veracity?.toLowerCase().includes('uncertain') ||
-      v.veracity?.toLowerCase().includes('mixed') ||
-      v.veracity?.toLowerCase().includes('unverified'),
+      v.veracity?.toLowerCase().includes("uncertain") ||
+      v.veracity?.toLowerCase().includes("mixed") ||
+      v.veracity?.toLowerCase().includes("unverified"),
   ).length;
   return { trueCount, falseCount, uncertainCount };
 }
@@ -40,7 +42,7 @@ export const useDashboardData = (userId: string | undefined) => {
         query: r.query,
         title: r.title,
         timestamp: r.timestamp,
-        resultType: 'verification',
+        resultType: "verification",
         slug: r.slug,
         veracity: r.veracity,
         confidence: r.confidence,
@@ -55,8 +57,8 @@ export const useDashboardData = (userId: string | undefined) => {
         recentVerifications: verifications.slice(0, 5),
       });
     } catch (err) {
-      logger.error('Error loading dashboard data:', err);
-      setError(err instanceof Error ? err : new Error('Failed to load dashboard data'));
+      logger.error("Error loading dashboard data:", err);
+      setError(err instanceof Error ? err : new Error("Failed to load dashboard data"));
     } finally {
       setLoading(false);
     }
