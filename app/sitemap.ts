@@ -1,25 +1,19 @@
 import type { MetadataRoute } from "next";
-import { facetsSiteUrl } from "@/lib/brand";
+import { siteUrl } from "@/lib/brand";
+import { getSitemapStories } from "@/lib/stories";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const base = facetsSiteUrl();
-  const paths = [
-    "/",
-    "/feed",
-    "/blindspot",
-    "/following",
-    "/pricing",
-    "/methodology",
-    "/about",
-    "/how-it-works",
-    "/legal",
-    "/sign-in",
-    "/sign-up",
+export const dynamic = "force-dynamic";
+
+const PAGES = ["", "/blindspot", "/sources", "/verify", "/about", "/methodology", "/legal"];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteUrl();
+  const stories = await getSitemapStories();
+  return [
+    ...PAGES.map((path) => ({ url: `${base}${path}` })),
+    ...stories.map((s) => ({
+      url: `${base}/story/${encodeURIComponent(s.slug)}`,
+      lastModified: new Date(s.lastUpdatedAt),
+    })),
   ];
-  return paths.map((path) => ({
-    url: `${base}${path}`,
-    lastModified: new Date(),
-    changeFrequency: path === "/" || path === "/feed" ? "daily" : "weekly",
-    priority: path === "/" ? 1 : path === "/feed" ? 0.9 : 0.7,
-  }));
 }

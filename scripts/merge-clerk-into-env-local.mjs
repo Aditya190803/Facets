@@ -11,14 +11,7 @@ const root = resolve(import.meta.dirname, "..");
 const envLocal = resolve(root, ".env.local");
 const envExample = resolve(root, ".env.example");
 
-const CLERK_KEYS = [
-  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-  "CLERK_SECRET_KEY",
-  "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
-  "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
-  "NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL",
-  "NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL",
-];
+const CLERK_KEYS = ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"];
 
 const pull = spawnSync(
   "clerk",
@@ -48,6 +41,13 @@ for (const line of pulled.split("\n")) {
   if (m) pulledVars.set(m[1], m[2]);
 }
 
+const pk = pulledVars.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") ?? "";
+if (pk.startsWith("pk_live_")) {
+  writeFileSync(tmpPath, "");
+  console.error("Refusing to merge production Clerk keys into local .env.local");
+  process.exit(1);
+}
+
 let lines = existsSync(envLocal) ? readFileSync(envLocal, "utf8").split("\n") : [];
 if (lines.length === 0 && existsSync(envExample)) {
   lines = readFileSync(envExample, "utf8").split("\n");
@@ -70,11 +70,5 @@ for (const key of CLERK_KEYS) {
 
 writeFileSync(envLocal, out.join("\n").replace(/\n*$/, "\n"));
 writeFileSync(tmpPath, ""); // truncate temp; clerk wrote secrets here
-
-const pk = pulledVars.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY") ?? "";
-if (pk.startsWith("pk_live_")) {
-  console.error("Refusing to merge production Clerk keys into local .env.local");
-  process.exit(1);
-}
 
 console.log("Merged Clerk dev keys into .env.local");

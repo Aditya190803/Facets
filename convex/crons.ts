@@ -3,10 +3,10 @@ import { internal } from "./_generated/api";
 
 const crons = cronJobs();
 
-crons.interval("ingest feed rss then exa", { minutes: 15 }, internal.feedPoll.ingestFeed);
-// Weekly Monday 08:00 UTC — blindspot digest (Resend if RESEND_API_KEY set)
+crons.interval("poll feeds", { minutes: 30 }, internal.ingest.run);
+crons.daily("prune old data", { hourUTC: 3, minuteUTC: 30 }, internal.maintenance.prune, {});
 crons.weekly(
-  "blindspot newsletter digest",
+  "blindspot newsletter",
   { dayOfWeek: "monday", hourUTC: 8, minuteUTC: 0 },
   internal.newsletter.weeklyRun,
 );

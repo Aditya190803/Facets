@@ -1,37 +1,52 @@
 import { describe, expect, it } from "vite-plus/test";
-import { titlesMatch, jaccard, titleTokens } from "./cluster";
-import { embeddingSimilarity } from "./embeddings";
+import { storyMatchScore, titleTokens } from "./cluster";
 
-describe("titlesMatch embeddings", () => {
-  it("matches same-event headlines with shared entities", () => {
-    expect(
-      titlesMatch(
-        "India and China hold border talks in Ladakh",
-        "India China border talks resume in Ladakh region",
-        Date.now(),
-        Date.now(),
-      ),
-    ).toBe(true);
+/** Real headlines, collected 2026-12-25. */
+describe("storyMatchScore", () => {
+  it.each([
+    [
+      "Trump Will Reluctantly Sign Chip-Export Bill",
+      "Trump Says He Will Sign Chip Export Control Legislation",
+    ],
+    [
+      "Dutch court bans sale of Meta smart glasses over personal privacy concerns",
+      "Dutch court orders Meta to halt smart glasses sales over privacy fears",
+    ],
+    [
+      "Pedestrian, 18, dies after being hit by marked police car in south London",
+      "Teenage pedestrian dies after being hit by Metropolitan Police car",
+    ],
+    [
+      "Delhi: 70 domestic flights cancelled as thick fog reduces visibility",
+      "Delhi fog: 70 flights cancelled, 16 delayed at IGI Airport as dense fog disrupts operations",
+    ],
+  ])("joins the same event: %s", (a, b) => {
+    expect(storyMatchScore(a, [b])).toBeGreaterThan(0);
   });
 
-  it("embedding path can fire when Jaccard is only moderate", () => {
-    const a = "Cabinet clears new data protection rules for platforms";
-    const b = "Cabinet clears data protection rules for digital platforms";
-    const j = jaccard(titleTokens(a), titleTokens(b));
-    const emb = embeddingSimilarity(a, b);
-    expect(emb).toBeGreaterThan(0.75);
-    expect(j).toBeGreaterThan(0.4);
-    expect(titlesMatch(a, b, Date.now(), Date.now())).toBe(true);
+  it.each([
+    ["Cricket team wins series in Australia", "Oil prices rise after OPEC meeting"],
+    [
+      "Why we can’t get enough of dystopian stories",
+      "The Christian Singer Who Can’t Get Enough Of Christmas",
+    ],
+    ["Trump says he will sign farm bill", "Trump says he will visit Japan"],
+    ["Police kill man in Texas", "Police arrest man in Ohio"],
+  ])("keeps different events apart: %s", (a, b) => {
+    expect(storyMatchScore(a, [b])).toBe(0);
   });
 
-  it("rejects unrelated same-day headlines", () => {
-    expect(
-      titlesMatch(
-        "Cricket team wins series in Australia",
-        "Oil prices rise after OPEC meeting",
-        Date.now(),
-        Date.now(),
-      ),
-    ).toBe(false);
+  it("rejects a headline that matches one outlier but not the story as a whole", () => {
+    const story = [
+      "Suicide bomber kills 27 at funeral in Pakistan",
+      "At least 27 killed in funeral bombing in northwest Pakistan",
+      "Pakistan funeral attack: death toll climbs to 27",
+      "Apple unveils foldable iPhone in Cupertino",
+    ];
+    expect(storyMatchScore("Apple unveils foldable iPhone at Cupertino event", story)).toBe(0);
+  });
+
+  it("normalises accents, possessives and plurals", () => {
+    expect(titleTokens("Macron’s cafés")).toEqual(titleTokens("Macron cafe"));
   });
 });

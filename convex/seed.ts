@@ -1,115 +1,115 @@
 import { v } from "convex/values";
-import { internalMutation, type MutationCtx } from "./_generated/server";
-import { OUTLET_IDS, OUTLET_SEED } from "./seedData";
-import { parseOutletRatingsCsv, type RatingRow } from "./data/outletRatings";
+import { internalMutation } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { OUTLET_SEED } from "./seedData";
 import { normalizeBiasLabel, normalizeFactuality } from "./lib/biasScale";
 import { parseExternalCsv, parseExternalJson } from "./lib/externalRatings";
 
-async function applyRatingRows(ctx: MutationCtx, rows: RatingRow[]) {
-  const outlets = await ctx.db.query("outlets").collect();
-  const byDomain = new Map(outlets.map((o) => [o.domain.toLowerCase(), o]));
-  let patched = 0;
-  let missed = 0;
-  for (const row of rows) {
-    const outlet = byDomain.get(row.domain);
-    if (!outlet) {
-      missed++;
-      continue;
-    }
-    await ctx.db.patch(outlet._id, {
-      biasLabel: normalizeBiasLabel(row.biasLabel),
-      factuality: normalizeFactuality(row.factuality),
-      ratingSource: row.ratingSource,
-      ownershipCategory: row.ownershipCategory ?? outlet.ownershipCategory,
-    });
-    patched++;
-  }
-  return { patched, missed, total: rows.length };
-}
+/** Ratings from these sources belong to the catalogue; anything else is a local override. */
+const isCatalogueRating = (source: string | undefined) =>
+  !source || source.startsWith("manual-seed") || source === "facets-editorial";
 
+/**
+ * Syncs outlets and feeds from the catalogue. Safe to rerun: ratings changed by a
+ * dispute or an import are kept. `npx convex run seed:seedOutlets`
+ */
 export const seedOutlets = internalMutation({
   args: {},
   handler: async (ctx) => {
-    let n = 0;
+    let created = 0;
     for (const row of OUTLET_SEED) {
-      const existing = await ctx.db
+      const base = {
+        name: row.name,
+        domain: row.domain,
+        ownershipCategory: row.ownershipCategory,
+        country: row.country,
+      };
+      const ratings = {
+        biasLabel: normalizeBiasLabel(row.biasLabel),
+        factuality: normalizeFactuality(row.factuality),
+        ratingSource: row.ratingSource,
+      };
+      const outlet = await ctx.db
         .query("outlets")
         .withIndex("by_externalId", (q) => q.eq("externalId", row.id))
         .first();
-      let outletId = existing?._id;
-      if (!outletId) {
-        outletId = await ctx.db.insert("outlets", {
-          externalId: row.id,
-          name: row.name,
-          domain: row.domain,
-          biasLabel: normalizeBiasLabel(row.biasLabel),
-          factuality: normalizeFactuality(row.factuality),
-          ratingSource: row.ratingSource,
-          ownershipCategory: row.ownershipCategory,
-        });
-        n++;
-      } else {
-        await ctx.db.patch(outletId, {
-          name: row.name,
-          domain: row.domain,
-          biasLabel: normalizeBiasLabel(row.biasLabel),
-          factuality: normalizeFactuality(row.factuality),
-          ratingSource: row.ratingSource,
-          ownershipCategory: row.ownershipCategory,
-        });
-      }
-      const feedExt = `feed-${row.id}`;
-      const feedExisting = await ctx.db
-        .query("feeds")
-        .withIndex("by_externalId", (q) => q.eq("externalId", feedExt))
-        .first();
-      if (!feedExisting) {
-        await ctx.db.insert("feeds", {
-          externalId: feedExt,
-          outletId,
-          url: row.feedUrl,
-          pollIntervalSec: 900,
-          enabled: true,
+      let outletId = outlet?._id;
+      if (outlet) {
+        await ctx.db.patch(outlet._id, {
+          ...base,
+          ...(isCatalogueRating(outlet.ratingSource) ? ratings : {}),
         });
       } else {
-        await ctx.db.patch(feedExisting._id, { url: row.feedUrl, enabled: true });
+        outletId = await ctx.db.insert("outlets", { externalId: row.id, ...base, ...ratings });
+        created++;
       }
-    }
-    let disabled = 0;
-    const feeds = await ctx.db.query("feeds").collect();
-    for (const feed of feeds) {
-      const outlet = await ctx.db.get(feed.outletId);
-      if (!outlet || !OUTLET_IDS.has(outlet.externalId)) {
-        if (feed.enabled) {
-          await ctx.db.patch(feed._id, { enabled: false });
-          disabled++;
-        }
-      }
-    }
-    return { outletsUpserted: n, total: OUTLET_SEED.length, feedsDisabled: disabled };
-  },
-});
 
-/** Apply CSV-shaped rating overrides by domain. `npx convex run seed:importRatings` */
-export const importRatings = internalMutation({
-  args: {},
-  handler: async (ctx) => applyRatingRows(ctx, parseOutletRatingsCsv()),
+      const externalId = `feed-${row.id}`;
+      const enabled = row.enabled !== false;
+      const feed = await ctx.db
+        .query("feeds")
+        .withIndex("by_externalId", (q) => q.eq("externalId", externalId))
+        .first();
+      if (!feed) {
+        await ctx.db.insert("feeds", {
+          externalId,
+          outletId: outletId!,
+          url: row.feedUrl,
+          pollIntervalSec: 1800,
+          enabled,
+        });
+      } else if (feed.url !== row.feedUrl) {
+        // A new URL must not inherit the old one's cache validators or failures.
+        await ctx.db.patch(feed._id, {
+          url: row.feedUrl,
+          enabled,
+          failCount: undefined,
+          lastError: undefined,
+          lastEtag: undefined,
+          lastModified: undefined,
+        });
+      } else {
+        await ctx.db.patch(feed._id, { enabled });
+      }
+    }
+
+    const known = new Set(OUTLET_SEED.map((o) => `feed-${o.id}`));
+    let disabled = 0;
+    for (const feed of await ctx.db.query("feeds").collect()) {
+      if (feed.enabled && !known.has(feed.externalId)) {
+        await ctx.db.patch(feed._id, { enabled: false });
+        disabled++;
+      }
+    }
+    return { created, total: OUTLET_SEED.length, disabled };
+  },
 });
 
 /**
- * Import licensed third-party dump (CSV or JSON string).
- * Does not scrape AllSides/MBFC — paste only data you have rights to use.
+ * Overrides ratings from a CSV or JSON string you have the rights to use. AllSides, MBFC
+ * and Ad Fontes data may not be redistributed without a licence.
  */
 export const importExternalRatings = internalMutation({
-  args: {
-    format: v.union(v.literal("csv"), v.literal("json")),
-    payload: v.string(),
-  },
+  args: { format: v.union(v.literal("csv"), v.literal("json")), payload: v.string() },
   handler: async (ctx, args) => {
     const rows =
       args.format === "csv" ? parseExternalCsv(args.payload) : parseExternalJson(args.payload);
-    if (rows.length === 0)
-      return { patched: 0, missed: 0, total: 0, error: "no rows parsed" as const };
-    return applyRatingRows(ctx, rows);
+    let patched = 0;
+    for (const row of rows) {
+      const outlet = await ctx.db
+        .query("outlets")
+        .withIndex("by_domain", (q) => q.eq("domain", row.domain))
+        .first();
+      if (!outlet) continue;
+      await ctx.db.patch(outlet._id, {
+        biasLabel: row.biasLabel,
+        factuality: row.factuality,
+        ratingSource: row.ratingSource,
+        ownershipCategory: row.ownershipCategory ?? outlet.ownershipCategory,
+      });
+      patched++;
+    }
+    if (patched) await ctx.scheduler.runAfter(0, internal.maintenance.rebuildStories, {});
+    return { patched, missed: rows.length - patched };
   },
 });

@@ -1,6 +1,17 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+/** One entry per outlet covering a story, copied onto the story so lists need no joins. */
+export const storySource = v.object({
+  outletId: v.string(),
+  name: v.string(),
+  domain: v.string(),
+  biasLabel: v.string(),
+  factuality: v.string(),
+  title: v.string(),
+  url: v.string(),
+});
+
 export default defineSchema({
   outlets: defineTable({
     externalId: v.string(),
@@ -10,7 +21,10 @@ export default defineSchema({
     factuality: v.string(),
     ratingSource: v.optional(v.string()),
     ownershipCategory: v.optional(v.string()),
-  }).index("by_externalId", ["externalId"]),
+    country: v.optional(v.string()),
+  })
+    .index("by_externalId", ["externalId"])
+    .index("by_domain", ["domain"]),
 
   feeds: defineTable({
     externalId: v.string(),
@@ -21,6 +35,9 @@ export default defineSchema({
     lastModified: v.optional(v.string()),
     lastFetchedAt: v.optional(v.number()),
     lastError: v.optional(v.string()),
+    failCount: v.optional(v.number()),
+    /** Hashes of recently ingested items, so unchanged feeds cost no article reads. */
+    seen: v.optional(v.array(v.string())),
     enabled: v.boolean(),
   })
     .index("by_externalId", ["externalId"])
@@ -38,6 +55,7 @@ export default defineSchema({
     contentHash: v.string(),
   })
     .index("by_feed_guid", ["feedId", "guid"])
+    .index("by_url", ["url"])
     .index("by_published", ["publishedAt"]),
 
   storyClusters: defineTable({
@@ -49,11 +67,36 @@ export default defineSchema({
     blindspotReason: v.optional(v.string()),
     biasCompareSummary: v.optional(v.string()),
     biasCompareAt: v.optional(v.number()),
+    /** Outlet count when the comparison was written; it is redone once coverage grows. */
+    biasCompareOutlets: v.optional(v.number()),
     searchText: v.optional(v.string()),
+    // Rollup fields, maintained by lib/storyRollup. Optional because older rows lack them.
+    dayKey: v.optional(v.string()),
+    multiSource: v.optional(v.boolean()),
+    outletCount: v.optional(v.number()),
+    articleCount: v.optional(v.number()),
+    biasSpread: v.optional(v.record(v.string(), v.number())),
+    sources: v.optional(v.array(storySource)),
+    topics: v.optional(v.array(v.string())),
+    countries: v.optional(v.array(v.string())),
+    enrichedAt: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_lastUpdated", ["lastUpdatedAt"])
-    .index("by_blindspot", ["blindspotSide", "lastUpdatedAt"]),
+    .index("by_multi", ["multiSource", "lastUpdatedAt"])
+    .index("by_blindspot", ["blindspotSide", "lastUpdatedAt"])
+    .searchIndex("search_text", {
+      searchField: "searchText",
+      filterFields: ["dayKey", "multiSource"],
+    }),
+
+  /** Old slugs of stories that were merged, so shared links keep working. */
+  storyRedirects: defineTable({
+    slug: v.string(),
+    storyId: v.id("storyClusters"),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_story", ["storyId"]),
 
   storyArticles: defineTable({
     storyId: v.id("storyClusters"),
@@ -84,22 +127,6 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_topic", ["userId", "topic"]),
 
-  subscriptions: defineTable({
-    userId: v.string(),
-    plan: v.string(),
-    status: v.string(),
-    razorpayCustomerId: v.optional(v.string()),
-    currentPeriodEnd: v.optional(v.number()),
-  }).index("by_user", ["userId"]),
-
-  paymentEvents: defineTable({
-    paymentId: v.string(),
-    userId: v.string(),
-    plan: v.string(),
-    amountPaise: v.number(),
-    processedAt: v.number(),
-  }).index("by_paymentId", ["paymentId"]),
-
   verifications: defineTable({
     userId: v.optional(v.string()),
     storyId: v.optional(v.id("storyClusters")),
@@ -109,11 +136,22 @@ export default defineSchema({
     confidence: v.number(),
     resultJson: v.string(),
     createdAt: v.number(),
+    /** Set on rows whose slug is unguessable; those are readable by anyone with the link. */
+    shareable: v.optional(v.boolean()),
   })
     .index("by_user", ["userId"])
     .index("by_user_created", ["userId", "createdAt"])
     .index("by_contentHash", ["contentHash"])
     .index("by_slug", ["slug"]),
+
+  /** Fair-use counters: `verify:<userId>` and `verify:*`, one row per UTC day. */
+  usage: defineTable({
+    key: v.string(),
+    day: v.string(),
+    count: v.number(),
+  })
+    .index("by_key_day", ["key", "day"])
+    .index("by_day", ["day"]),
 
   ratingDisputes: defineTable({
     userId: v.string(),
@@ -122,7 +160,7 @@ export default defineSchema({
     proposedBias: v.optional(v.string()),
     proposedFactuality: v.optional(v.string()),
     note: v.string(),
-    status: v.string(), // open | reviewed | applied | rejected
+    status: v.string(), // open | applied | rejected
     createdAt: v.number(),
   })
     .index("by_user", ["userId"])
@@ -145,13 +183,17 @@ export default defineSchema({
     email: v.optional(v.string()),
     enabled: v.boolean(),
     updatedAt: v.number(),
-  }).index("by_user", ["userId"]),
+    unsubscribeToken: v.optional(v.string()),
+    lastSentWeek: v.optional(v.string()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_token", ["unsubscribeToken"]),
 
   newsletterDigests: defineTable({
     weekKey: v.string(),
     bodyJson: v.string(),
     createdAt: v.number(),
     sentAt: v.optional(v.number()),
-    sendStatus: v.optional(v.string()), // stored | sent | skipped_no_key | partial
+    sendStatus: v.optional(v.string()), // stored | sent | partial | skipped_no_key
   }).index("by_weekKey", ["weekKey"]),
 });

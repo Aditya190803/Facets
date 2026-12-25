@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { normalizeBiasLabel, normalizeFactuality, isLeftLean, isRightLean } from "./biasScale";
-import { parseOutletRatingsCsv } from "../data/outletRatings";
+import { OUTLET_SEED } from "../seedData";
 
 describe("biasScale", () => {
   it("normalizes aliases to 7-point", () => {
@@ -21,9 +21,13 @@ describe("biasScale", () => {
     expect(isLeftLean("center")).toBe(false);
   });
 
-  it("parses outlet ratings csv", () => {
-    const rows = parseOutletRatingsCsv();
-    expect(rows.length).toBeGreaterThan(20);
-    expect(rows.find((r) => r.domain === "reuters.com")?.factuality).toBe("very-high");
+  it("rates every catalogue outlet with a valid label, once", () => {
+    for (const o of OUTLET_SEED) {
+      expect(normalizeBiasLabel(o.biasLabel), o.id).toBe(o.biasLabel);
+      expect(normalizeFactuality(o.factuality), o.id).toBe(o.factuality);
+      expect(new URL(o.feedUrl).protocol, o.id).toBe("https:");
+    }
+    expect(new Set(OUTLET_SEED.map((o) => o.id)).size).toBe(OUTLET_SEED.length);
+    expect(new Set(OUTLET_SEED.map((o) => o.domain)).size).toBe(OUTLET_SEED.length);
   });
 });

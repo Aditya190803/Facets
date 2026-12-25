@@ -1,5 +1,25 @@
-import type { Appearance } from "@clerk/types";
+import type { ComponentProps } from "react";
+import type { ClerkProvider } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
+
+type Appearance = NonNullable<ComponentProps<typeof ClerkProvider>["appearance"]>;
+
+// The shadcn theme expects whole colors in these variables; ours hold HSL channels.
+const color = (name: string) => `hsl(var(--${name}))`;
+const variables: Appearance["variables"] = {
+  colorBackground: color("card"),
+  colorDanger: color("destructive"),
+  colorForeground: color("card-foreground"),
+  colorPrimary: color("primary"),
+  colorPrimaryForeground: color("primary-foreground"),
+  colorInput: color("background"),
+  colorInputForeground: color("foreground"),
+  colorModalBackdrop: "rgb(0 0 0 / 0.5)",
+  colorMuted: color("muted"),
+  colorMutedForeground: color("muted-foreground"),
+  colorNeutral: color("foreground"),
+  colorRing: color("ring"),
+};
 
 /**
  * Clerk UI ownership (read this before editing auth screens):
@@ -13,11 +33,13 @@ import { shadcn } from "@clerk/ui/themes";
  */
 export const facetsClerkAppearance: Appearance = {
   theme: shadcn,
+  variables,
 };
 
 /** Flush embed: no nested Clerk card; Facets card owns the chrome. */
 export const facetsAuthEmbedAppearance: Appearance = {
   theme: shadcn,
+  variables,
   options: {
     elevation: "flush",
     showOptionalFields: false,

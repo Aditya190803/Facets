@@ -108,7 +108,7 @@ function enableGoogleOnProd() {
     console.log("  Production requires custom Google OAuth credentials.");
     console.log("  Create a Web OAuth client in Google Cloud Console, then run:");
     console.log(
-      "  GOOGLE_OAUTH_CLIENT_ID=... GOOGLE_OAUTH_CLIENT_SECRET=... bun run clerk:auth-config",
+      "  GOOGLE_OAUTH_CLIENT_ID=... GOOGLE_OAUTH_CLIENT_SECRET=... pnpm run clerk:auth-config",
     );
     return false;
   }

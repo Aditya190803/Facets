@@ -1,14 +1,14 @@
 {
   "name": "Facets",
   "short_name": "Facets",
-  "description": "Many sides. One story. Coverage spread and AI fact-check.",
-  "start_url": "/?source=pwa",
+  "description": "See how outlets across the political spectrum cover the same story.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#faf8f5",
-  "theme_color": "#c45c3a",
-  "categories": ["news", "education"],
+  "background_color": "#fbfaf8",
+  "theme_color": "#fbfaf8",
+  "categories": ["news"],
   "icons": [
     {
       "src": "/favicon.svg",
@@ -20,7 +20,8 @@
       "src": "/apple-icon",
       "sizes": "180x180",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
-  ]
+  ],
+  "id": "/"
 }

@@ -1,274 +1,231 @@
-import { v } from "convex/values";
-import {
-  action,
-  internalAction,
-  internalMutation,
-  internalQuery,
-  mutation,
-  query,
-} from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { internalAction, internalMutation, mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { requireUserId } from "./lib/auth";
+import { siteUrl } from "./lib/env";
+import { escapeHtml } from "./lib/text";
+import { DAY_MS, isoWeekKey } from "./lib/time";
 
-function weekKey(d = new Date()): string {
-  const y = d.getUTCFullYear();
-  // ISO-ish week number
-  const onejan = new Date(Date.UTC(y, 0, 1));
-  const week = Math.ceil(
-    ((d.getTime() - onejan.getTime()) / 86_400_000 + onejan.getUTCDay() + 1) / 7,
-  );
-  return `${y}-W${String(week).padStart(2, "0")}`;
-}
+type DigestStory = { slug: string; title: string; reason: string | null };
+type DigestBody = { leftBlindspots: DigestStory[]; rightBlindspots: DigestStory[] };
 
-export const getMySub = query({
+const SEND_BATCH = 50;
+/** Resend allows two requests a second on the free plan. */
+const SEND_GAP_MS = 550;
+
+export const mySubscription = query({
   args: {},
   handler: async (ctx) => {
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) return { enabled: false, email: null };
+    if (!identity) return null;
     const row = await ctx.db
       .query("newsletterSubs")
       .withIndex("by_user", (q) => q.eq("userId", identity.subject))
       .first();
     return {
       enabled: row?.enabled ?? false,
-      email: row?.email ?? identity.email ?? null,
+      email: identity.email ?? null,
+      available: Boolean(process.env.RESEND_API_KEY?.trim() && process.env.RESEND_FROM?.trim()),
     };
   },
 });
 
-export const setSub = mutation({
-  args: {
-    enabled: v.boolean(),
-    email: v.optional(v.string()),
-  },
+/** Only the account's own address can be subscribed, never one typed in for someone else. */
+export const setSubscription = mutation({
+  args: { enabled: v.boolean() },
   handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
-    const email = (args.email ?? identity.email ?? "").trim().toLowerCase() || undefined;
-    if (args.enabled && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
-      throw new Error("valid email required to subscribe");
+    const email = identity?.email?.trim().toLowerCase();
+    if (args.enabled && (!email || identity?.emailVerified === false)) {
+      throw new ConvexError("Your account needs a verified email address first.");
     }
     const existing = await ctx.db
       .query("newsletterSubs")
-      .withIndex("by_user", (q) => q.eq("userId", identity.subject))
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .first();
-    const now = Date.now();
-    if (existing) {
-      await ctx.db.patch(existing._id, { enabled: args.enabled, email, updatedAt: now });
-    } else {
-      await ctx.db.insert("newsletterSubs", {
-        userId: identity.subject,
-        email,
-        enabled: args.enabled,
-        updatedAt: now,
-      });
-    }
-    return { ok: true };
-  },
-});
-
-export const latestDigest = query({
-  args: {},
-  handler: async (ctx) => {
-    const rows = await ctx.db.query("newsletterDigests").order("desc").take(1);
-    const d = rows[0];
-    if (!d) return { digest: null };
-    return {
-      digest: {
-        weekKey: d.weekKey,
-        body: JSON.parse(d.bodyJson) as unknown,
-        createdAt: d.createdAt,
-        sentAt: d.sentAt ?? null,
-        sendStatus: d.sendStatus ?? null,
-      },
+    const fields = {
+      enabled: args.enabled,
+      email,
+      updatedAt: Date.now(),
+      unsubscribeToken: existing?.unsubscribeToken ?? crypto.randomUUID(),
     };
+    if (existing) await ctx.db.patch(existing._id, fields);
+    else await ctx.db.insert("newsletterSubs", { userId, ...fields });
   },
 });
 
-export const buildDigest = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const key = weekKey();
+export const unsubscribeByToken = internalMutation({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const row = await ctx.db
+      .query("newsletterSubs")
+      .withIndex("by_token", (q) => q.eq("unsubscribeToken", args.token))
+      .first();
+    if (row?.enabled) await ctx.db.patch(row._id, { enabled: false, updatedAt: Date.now() });
+  },
+});
+
+/** Creates this week's digest once; later calls return the stored one. */
+export const ensureDigest = internalMutation({
+  args: { weekKey: v.string() },
+  handler: async (ctx, args): Promise<DigestBody> => {
     const existing = await ctx.db
       .query("newsletterDigests")
-      .withIndex("by_weekKey", (q) => q.eq("weekKey", key))
+      .withIndex("by_weekKey", (q) => q.eq("weekKey", args.weekKey))
       .first();
-    if (existing) return { weekKey: key, id: existing._id, created: false };
+    if (existing) return JSON.parse(existing.bodyJson) as DigestBody;
 
-    const left = await ctx.db
-      .query("storyClusters")
-      .withIndex("by_blindspot", (q) => q.eq("blindspotSide", "left"))
-      .order("desc")
-      .take(8);
-    const right = await ctx.db
-      .query("storyClusters")
-      .withIndex("by_blindspot", (q) => q.eq("blindspotSide", "right"))
-      .order("desc")
-      .take(8);
-
-    const mapStory = (s: (typeof left)[0]) => ({
-      slug: s.slug,
-      title: s.canonicalTitle,
-      reason: s.blindspotReason ?? null,
-    });
-
-    const body = {
-      weekKey: key,
-      leftBlindspots: left.map(mapStory),
-      rightBlindspots: right.map(mapStory),
-      generatedAt: new Date().toISOString(),
+    const since = Date.now() - 7 * DAY_MS;
+    const pick = async (side: string): Promise<DigestStory[]> => {
+      const rows = await ctx.db
+        .query("storyClusters")
+        .withIndex("by_blindspot", (q) => q.eq("blindspotSide", side).gte("lastUpdatedAt", since))
+        .order("desc")
+        .take(100);
+      return rows
+        .sort((a, b) => (b.outletCount ?? 0) - (a.outletCount ?? 0))
+        .slice(0, 6)
+        .map((s) => ({
+          slug: s.slug,
+          title: s.canonicalTitle,
+          reason: s.blindspotReason ?? null,
+        }));
     };
-
-    const id = await ctx.db.insert("newsletterDigests", {
-      weekKey: key,
+    const body = { leftBlindspots: await pick("left"), rightBlindspots: await pick("right") };
+    await ctx.db.insert("newsletterDigests", {
+      weekKey: args.weekKey,
       bodyJson: JSON.stringify(body),
       createdAt: Date.now(),
       sendStatus: "stored",
     });
-    return { weekKey: key, id, created: true };
+    return body;
   },
 });
 
-export const listEnabledSubs = internalQuery({
-  args: {},
-  handler: async (ctx) => {
-    const rows = await ctx.db.query("newsletterSubs").collect();
-    return rows
-      .filter((r) => r.enabled && r.email)
-      .map((r) => ({ userId: r.userId, email: r.email as string }));
+/**
+ * Claims subscribers who have not had this week's issue, marking them before sending.
+ * A crash can skip someone for a week, but nobody is emailed twice.
+ */
+export const claimRecipients = internalMutation({
+  args: { weekKey: v.string() },
+  handler: async (ctx, args) => {
+    const claimed: { email: string; token: string }[] = [];
+    for await (const sub of ctx.db.query("newsletterSubs")) {
+      if (!sub.enabled || !sub.email || sub.lastSentWeek === args.weekKey) continue;
+      const token = sub.unsubscribeToken ?? crypto.randomUUID();
+      await ctx.db.patch(sub._id, { lastSentWeek: args.weekKey, unsubscribeToken: token });
+      claimed.push({ email: sub.email, token });
+      if (claimed.length >= SEND_BATCH) break;
+    }
+    return claimed;
   },
 });
 
-export const markDigestSent = internalMutation({
-  args: {
-    weekKey: v.string(),
-    sendStatus: v.string(),
-  },
+export const markDigest = internalMutation({
+  args: { weekKey: v.string(), sendStatus: v.string() },
   handler: async (ctx, args) => {
     const row = await ctx.db
       .query("newsletterDigests")
       .withIndex("by_weekKey", (q) => q.eq("weekKey", args.weekKey))
       .first();
-    if (!row) return { ok: false };
+    if (!row) return;
     await ctx.db.patch(row._id, {
       sendStatus: args.sendStatus,
-      sentAt: args.sendStatus === "sent" || args.sendStatus === "partial" ? Date.now() : row.sentAt,
+      ...(args.sendStatus === "sent" || args.sendStatus === "partial"
+        ? { sentAt: Date.now() }
+        : {}),
     });
-    return { ok: true };
   },
 });
 
-type WeeklyResult = {
-  weekKey: string;
-  id?: unknown;
-  created?: boolean;
-  emailed: number;
-  failed?: number;
-  status: string;
-};
+export function renderDigest(body: DigestBody, site: string, unsubscribeUrl: string) {
+  const sections = [
+    { title: "Little covered on the left", stories: body.leftBlindspots },
+    { title: "Little covered on the right", stories: body.rightBlindspots },
+  ].filter((s) => s.stories.length);
+  const link = (s: DigestStory) => `${site}/story/${encodeURIComponent(s.slug)}`;
 
-/** Manual: `npx convex run newsletter:runWeeklyNow` */
-export const runWeeklyNow = action({
-  args: {},
-  handler: async (ctx): Promise<WeeklyResult> =>
-    ctx.runAction(internal.newsletter.weeklyRun, {}) as Promise<WeeklyResult>,
-});
+  const text = [
+    "This week's blindspots: stories one side of the press barely covered.",
+    ...sections.flatMap((s) => [
+      "",
+      s.title.toUpperCase(),
+      ...s.stories.map((x) => `- ${x.title}\n  ${x.reason ?? ""}\n  ${link(x)}`),
+    ]),
+    "",
+    `Unsubscribe: ${unsubscribeUrl}`,
+  ].join("\n");
 
-/** Weekly: build digest; email if RESEND_API_KEY set. */
+  const html = `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:#2b2320">
+<h1 style="font-size:22px">This week's blindspots</h1>
+<p>Stories one side of the press barely covered.</p>
+${sections
+  .map(
+    (s) => `<h2 style="font-size:16px;margin-top:28px">${s.title}</h2>
+${s.stories
+  .map(
+    (x) =>
+      `<p style="margin:14px 0"><a href="${escapeHtml(link(x))}" style="color:#a94f2b;font-weight:bold">${escapeHtml(x.title)}</a><br><span style="font-size:13px;color:#6b5f59">${escapeHtml(x.reason ?? "")}</span></p>`,
+  )
+  .join("\n")}`,
+  )
+  .join("\n")}
+<p style="font-size:12px;color:#6b5f59;margin-top:32px"><a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b5f59">Unsubscribe</a></p>
+</div>`;
+  return { text, html };
+}
+
+/** Runs weekly. By hand: `npx convex run newsletter:weeklyRun`. Safe to run again. */
 export const weeklyRun = internalAction({
   args: {},
-  handler: async (ctx): Promise<WeeklyResult> => {
-    const built = (await ctx.runMutation(internal.newsletter.buildDigest, {})) as {
-      weekKey: string;
-      id?: unknown;
-      created?: boolean;
+  handler: async (ctx): Promise<{ status: string; emailed: number; failed: number }> => {
+    const weekKey = isoWeekKey(Date.now());
+    const body: DigestBody = await ctx.runMutation(internal.newsletter.ensureDigest, { weekKey });
+    const finish = async (status: string, emailed = 0, failed = 0) => {
+      await ctx.runMutation(internal.newsletter.markDigest, { weekKey, sendStatus: status });
+      return { status, emailed, failed };
     };
-    const digests = await ctx.runQuery(internal.newsletter.getDigestByWeek, {
-      weekKey: built.weekKey,
-    });
-    if (!digests) return { ...built, emailed: 0, status: "no_digest" };
 
     const apiKey = process.env.RESEND_API_KEY?.trim();
-    const from = process.env.RESEND_FROM?.trim() || "Facets <onboarding@resend.dev>";
-    if (!apiKey) {
-      await ctx.runMutation(internal.newsletter.markDigestSent, {
-        weekKey: built.weekKey,
-        sendStatus: "skipped_no_key",
-      });
-      return { ...built, emailed: 0, status: "skipped_no_key" };
-    }
+    const from = process.env.RESEND_FROM?.trim();
+    if (!apiKey || !from) return finish("skipped_no_key");
+    if (!body.leftBlindspots.length && !body.rightBlindspots.length) return finish("stored");
 
-    const subs = await ctx.runQuery(internal.newsletter.listEnabledSubs, {});
-    if (subs.length === 0) {
-      await ctx.runMutation(internal.newsletter.markDigestSent, {
-        weekKey: built.weekKey,
-        sendStatus: "stored",
-      });
-      return { ...built, emailed: 0, status: "no_subs" };
-    }
-
-    const body = digests.body as {
-      leftBlindspots: { title: string; slug: string }[];
-      rightBlindspots: { title: string; slug: string }[];
-    };
-    const site = process.env.SITE_URL?.trim() || "https://facets.adityamer.dev";
-    const lines = [
-      `Facets blindspot digest — ${built.weekKey}`,
-      "",
-      "Left blindspots (under-covered on the left):",
-      ...body.leftBlindspots.map((s) => `• ${s.title} — ${site}/story/${s.slug}`),
-      "",
-      "Right blindspots:",
-      ...body.rightBlindspots.map((s) => `• ${s.title} — ${site}/story/${s.slug}`),
-      "",
-      `Manage subscription: ${site}/settings`,
-    ];
-    const text = lines.join("\n");
-
+    const functionsUrl = process.env.CONVEX_SITE_URL;
     let emailed = 0;
     let failed = 0;
-    for (const sub of subs) {
+    const recipients = await ctx.runMutation(internal.newsletter.claimRecipients, { weekKey });
+    for (const { email, token } of recipients) {
+      const unsubscribeUrl = `${functionsUrl}/unsubscribe?token=${token}`;
+      const { text, html } = renderDigest(body, siteUrl(), unsubscribeUrl);
       try {
         const res = await fetch("https://api.resend.com/emails", {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-          },
+          headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             from,
-            to: [sub.email],
-            subject: `Facets blindspot digest ${built.weekKey}`,
+            to: [email],
+            subject: "This week's news blindspots",
             text,
+            html,
+            headers: {
+              "List-Unsubscribe": `<${unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
           }),
         });
-        if (res.ok) emailed++;
-        else failed++;
-      } catch {
+        if (!res.ok) throw new Error(`Resend ${res.status}`);
+        emailed++;
+      } catch (e) {
         failed++;
+        console.error("newsletter send failed", e instanceof Error ? e.message : e);
       }
+      await new Promise((r) => setTimeout(r, SEND_GAP_MS));
     }
-
-    const sendStatus = failed === 0 ? "sent" : emailed > 0 ? "partial" : "stored";
-    await ctx.runMutation(internal.newsletter.markDigestSent, {
-      weekKey: built.weekKey,
-      sendStatus,
-    });
-    return { ...built, emailed, failed, status: sendStatus };
-  },
-});
-
-export const getDigestByWeek = internalQuery({
-  args: { weekKey: v.string() },
-  handler: async (ctx, args) => {
-    const row = await ctx.db
-      .query("newsletterDigests")
-      .withIndex("by_weekKey", (q) => q.eq("weekKey", args.weekKey))
-      .first();
-    if (!row) return null;
-    return {
-      weekKey: row.weekKey,
-      body: JSON.parse(row.bodyJson) as unknown,
-      sendStatus: row.sendStatus,
-    };
+    if (recipients.length === SEND_BATCH) {
+      await ctx.scheduler.runAfter(0, internal.newsletter.weeklyRun, {});
+    }
+    return finish(failed ? "partial" : emailed ? "sent" : "stored", emailed, failed);
   },
 });

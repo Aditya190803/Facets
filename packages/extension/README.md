@@ -1,14 +1,13 @@
-# Facets Bias Checker (MV3)
+# Facets browser extension
 
-Chrome/Edge extension: current-tab domain → Facets bias/factuality via `GET /api/outlets?domain=…`.
+Shows how Facets rates the news site in the current tab. It sends the site's host name to
+`GET /api/outlets?domain=…` when you open the popup, and nothing at any other time.
 
-## Load unpacked
+## Try it
 
-1. Deploy or run Facets (`bun run dev`).
-2. Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → select this folder (`packages/extension`).
-3. Open a news site → click the toolbar icon. Set API base to `http://localhost:3000` for local.
+1. Open `chrome://extensions` (or `edge://extensions`) and turn on Developer mode.
+2. Choose **Load unpacked** and select this folder.
+3. Open a news site and click the Facets icon.
 
-## Notes
-
-- Only catalogs seeded outlets (India-focused list).
-- No content scraping; domain lookup only.
+To use your own server, open "Use another Facets server" in the popup and enter its address,
+such as `http://localhost:3000`. The browser asks for permission to contact it.

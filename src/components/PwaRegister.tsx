@@ -2,16 +2,10 @@
 
 import { useEffect } from "react";
 
-/** Register shell service worker when supported. */
 export function PwaRegister() {
   useEffect(() => {
-    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
-    if (process.env.NODE_ENV === "development" && window.location.hostname === "localhost") {
-      // still allow local PWA testing
-    }
-    void navigator.serviceWorker.register("/sw.js").catch(() => {
-      /* ignore */
-    });
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("sw", e));
   }, []);
   return null;
 }

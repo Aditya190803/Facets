@@ -1,23 +1,10 @@
 import type { MetadataRoute } from "next";
-import { facetsSiteUrl } from "@/lib/brand";
+import { siteUrl } from "@/lib/brand";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = facetsSiteUrl();
   return {
-    rules: {
-      userAgent: "*",
-      allow: [
-        "/",
-        "/feed",
-        "/blindspot",
-        "/about",
-        "/how-it-works",
-        "/methodology",
-        "/pricing",
-        "/legal",
-      ],
-      disallow: ["/dashboard/", "/settings/", "/result/", "/search-results/", "/api/"],
-    },
-    sitemap: `${base}/sitemap.xml`,
+    // /result pages are noindex, which crawlers can only see if they may fetch them.
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/history", "/settings"] },
+    sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

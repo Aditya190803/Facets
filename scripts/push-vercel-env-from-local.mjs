@@ -7,20 +7,17 @@ import { resolve } from "path";
 const KEYS = [
   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
   "CLERK_SECRET_KEY",
-  "NEXT_PUBLIC_CLERK_SIGN_IN_URL",
-  "NEXT_PUBLIC_CLERK_SIGN_UP_URL",
-  "NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL",
-  "NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL",
   "NEXT_PUBLIC_CONVEX_URL",
-  "NEXT_PUBLIC_CONVEX_SITE_URL",
   "NEXT_PUBLIC_SITE_URL",
+  "NEXT_PUBLIC_CONTACT_EMAIL",
+];
+
+// No longer read by the app, so removed from Vercel.
+const LEGACY_KEYS = [
   "NEXT_PUBLIC_EXA_API_KEY",
   "NEXT_PUBLIC_TAVILY_API_KEY",
   "RAZORPAY_WEBHOOK_SECRET",
   "CONVEX_WEBHOOK_SHARED_SECRET",
-];
-
-const LEGACY_KEYS = [
   "VITE_TAVILY_API_KEY",
   "VITE_GEMINI_MODEL",
   "VITE_OPENROUTER_API_KEY",
@@ -91,12 +88,6 @@ function valueFor(key, env, vars, clerkProd) {
   }
   if (key === "NEXT_PUBLIC_SITE_URL" && env === "production") {
     return "https://facets.adityamer.dev";
-  }
-  if (key === "NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL" && !vars[key]) {
-    return "/dashboard";
-  }
-  if (key === "NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL" && !vars[key]) {
-    return "/";
   }
   return vars[key] ?? "";
 }

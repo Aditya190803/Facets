@@ -2,25 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Facets</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <strong>Facets</strong>
-      <span class="muted">outlet lens</span>
-    </header>
-    <main id="root">
-      <p class="muted">Loading…</p>
-    </main>
-    <footer>
-      <label class="muted">
-        API base
-        <input id="apiBase" type="url" placeholder="https://facets.adityamer.dev" />
-      </label>
-      <button id="saveBase" type="button">Save</button>
-    </footer>
+    <main id="root" aria-live="polite">Loading…</main>
+    <details>
+      <summary>Use another Facets server</summary>
+      <form id="server">
+        <label for="base">Server address</label>
+        <input id="base" type="url" required />
+        <button type="submit">Save</button>
+      </form>
+    </details>
     <script src="popup.js"></script>
   </body>
 </html>

@@ -1,7 +1,12 @@
-"use client";
+import type { Metadata } from "next";
+import { ResultView } from "@/components/account/ResultView";
 
-import Results from "@/views/Results";
+export const metadata: Metadata = {
+  title: "Fact-check result",
+  robots: { index: false, follow: false },
+};
 
-export default function ResultPage() {
-  return <Results />;
+export default async function ResultPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <ResultView slug={decodeURIComponent(slug)} />;
 }

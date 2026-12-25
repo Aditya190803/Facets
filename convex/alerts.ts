@@ -1,6 +1,10 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import { requireUserId } from "./lib/auth";
+import { mentionsPhrase } from "./lib/topics";
+
+const MAX_FOLLOWS = 5000;
+const MAX_ALERTS_PER_RUN = 2000;
 
 export const listMine = query({
   args: { limit: v.optional(v.number()) },
@@ -11,7 +15,7 @@ export const listMine = query({
       .query("topicAlerts")
       .withIndex("by_user", (q) => q.eq("userId", identity.subject))
       .order("desc")
-      .take(args.limit ?? 40);
+      .take(Math.min(args.limit ?? 40, 100));
     const unread = rows.filter((r) => !r.readAt).length;
     return {
       unread,
@@ -30,10 +34,9 @@ export const listMine = query({
 export const markRead = mutation({
   args: { id: v.id("topicAlerts") },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await requireUserId(ctx);
     const row = await ctx.db.get(args.id);
-    if (!row || row.userId !== identity.subject) throw new Error("Not found");
+    if (!row || row.userId !== userId) throw new ConvexError("Alert not found");
     if (!row.readAt) await ctx.db.patch(row._id, { readAt: Date.now() });
     return { ok: true };
   },
@@ -42,11 +45,10 @@ export const markRead = mutation({
 export const markAllRead = mutation({
   args: {},
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    const userId = await requireUserId(ctx);
     const rows = await ctx.db
       .query("topicAlerts")
-      .withIndex("by_user", (q) => q.eq("userId", identity.subject))
+      .withIndex("by_user", (q) => q.eq("userId", userId))
       .order("desc")
       .take(100);
     const now = Date.now();
@@ -61,39 +63,36 @@ export const markAllRead = mutation({
   },
 });
 
-/** Match recent stories against all topic follows; called after blindspot recompute. */
+/** Alerts followers when a story from this ingest run mentions their topic. */
 export const matchTopics = internalMutation({
-  args: { limit: v.optional(v.number()) },
+  args: { since: v.number() },
   handler: async (ctx, args) => {
-    const follows = await ctx.db.query("userTopicFollows").collect();
-    if (follows.length === 0) return { created: 0 };
-
-    const byTopic = new Map<string, string[]>();
+    const follows = await ctx.db.query("userTopicFollows").take(MAX_FOLLOWS);
+    if (!follows.length) return 0;
+    const usersByTopic = new Map<string, string[]>();
     for (const f of follows) {
-      const list = byTopic.get(f.topic) ?? [];
-      list.push(f.userId);
-      byTopic.set(f.topic, list);
+      usersByTopic.set(f.topic, [...(usersByTopic.get(f.topic) ?? []), f.userId]);
     }
 
     const stories = await ctx.db
       .query("storyClusters")
-      .withIndex("by_lastUpdated")
+      .withIndex("by_multi", (q) => q.eq("multiSource", true).gte("lastUpdatedAt", args.since))
       .order("desc")
-      .take(args.limit ?? 80);
+      .take(100);
 
     let created = 0;
     for (const story of stories) {
-      const hay = (story.searchText ?? story.canonicalTitle).toLowerCase();
-      for (const [topic, userIds] of byTopic) {
-        if (!hay.includes(topic)) continue;
+      const titles = [story.canonicalTitle, ...(story.sources ?? []).map((s) => s.title)].join(
+        " . ",
+      );
+      for (const [topic, userIds] of usersByTopic) {
+        if (!mentionsPhrase(titles, topic)) continue;
         for (const userId of userIds) {
+          if (created >= MAX_ALERTS_PER_RUN) return created;
           const existing = await ctx.db
             .query("topicAlerts")
             .withIndex("by_user_story_topic", (q) =>
-              q
-                .eq("userId", userId)
-                .eq("storyId", story._id as Id<"storyClusters">)
-                .eq("topic", topic),
+              q.eq("userId", userId).eq("storyId", story._id).eq("topic", topic),
             )
             .first();
           if (existing) continue;
@@ -109,6 +108,6 @@ export const matchTopics = internalMutation({
         }
       }
     }
-    return { created };
+    return created;
   },
 });

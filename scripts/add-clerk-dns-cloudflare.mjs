@@ -4,7 +4,6 @@
  * Requires: CLOUDFLARE_API_TOKEN (Zone DNS:Edit)
  * Optional: CLOUDFLARE_ZONE_ID — auto-resolved for adityamer.dev if omitted
  */
-import { spawnSync } from "node:child_process";
 
 const ZONE_NAME = "adityamer.dev";
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN;

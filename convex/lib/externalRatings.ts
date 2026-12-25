@@ -4,7 +4,14 @@
  */
 
 import { normalizeBiasLabel, normalizeFactuality } from "./biasScale";
-import type { RatingRow } from "../data/outletRatings";
+
+export type RatingRow = {
+  domain: string;
+  biasLabel: string;
+  factuality: string;
+  ratingSource: string;
+  ownershipCategory?: string;
+};
 
 /** Common MBFC / AllSides-ish column names → Facets. */
 export function mapExternalRatingRow(raw: Record<string, string>): RatingRow | null {

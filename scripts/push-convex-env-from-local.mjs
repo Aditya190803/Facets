@@ -11,11 +11,10 @@ const KEYS = [
   "EXA_API_KEY",
   "BIGPICKLE_MODEL",
   "OPENCODE_ZEN_BASE_URL",
-  "RAZORPAY_KEY_ID",
-  "RAZORPAY_KEY_SECRET",
-  "RAZORPAY_PRICE_PLUS_INR",
-  "RAZORPAY_PRICE_PRO_INR",
-  "CONVEX_WEBHOOK_SHARED_SECRET",
+  "EXA_STORIES_PER_RUN",
+  "AI_DAILY_LIMIT_PER_USER",
+  "AI_DAILY_LIMIT_GLOBAL",
+  "STORY_RETENTION_DAYS",
   "RESEND_API_KEY",
   "RESEND_FROM",
   "SITE_URL",
@@ -37,7 +36,10 @@ for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
 
 let ok = 0;
 if (!vars.EXA_API_KEY && vars.NEXT_PUBLIC_EXA_API_KEY) {
-  vars.EXA_API_KEY = vars.NEXT_PUBLIC_EXA_API_KEY;
+  console.warn(
+    "NEXT_PUBLIC_EXA_API_KEY is ignored: that name is published to browsers. " +
+      "Create a new key at Exa and save it as EXA_API_KEY.",
+  );
 }
 
 for (const key of KEYS) {

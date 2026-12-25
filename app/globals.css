@@ -1,3 +1,116 @@
-@import "../src/index.css";
 @import "@clerk/ui/themes/shadcn.css";
 @import "../src/styles/clerk-auth.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 98%;
+    --foreground: 20 14% 13%;
+    --card: 40 30% 99%;
+    --card-foreground: 20 14% 13%;
+    --popover: 40 30% 99%;
+    --popover-foreground: 20 14% 13%;
+    --primary: 18 56% 40%;
+    --primary-foreground: 40 33% 98%;
+    --secondary: 40 15% 92%;
+    --secondary-foreground: 20 14% 13%;
+    --muted: 40 18% 94%;
+    --muted-foreground: 20 9% 38%;
+    --accent: 40 18% 92%;
+    --accent-foreground: 20 14% 13%;
+    --destructive: 0 60% 42%;
+    --destructive-foreground: 40 33% 98%;
+    --border: 30 14% 85%;
+    --input: 30 12% 70%;
+    --ring: 18 56% 40%;
+    --radius: 0.375rem;
+
+    --truth: 150 50% 25%;
+    --falsehood: 0 60% 40%;
+    --uncertain: 34 85% 28%;
+
+    /* Far to lean, so the outer ends read strongest. */
+    --left-3: 217 62% 30%;
+    --left-2: 214 56% 42%;
+    --left-1: 211 48% 57%;
+    --center: 35 8% 58%;
+    --right-1: 6 52% 60%;
+    --right-2: 4 58% 46%;
+    --right-3: 2 64% 33%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 24 12% 9%;
+    --foreground: 40 20% 91%;
+    --card: 24 11% 12%;
+    --card-foreground: 40 20% 91%;
+    --popover: 24 11% 12%;
+    --popover-foreground: 40 20% 91%;
+    --primary: 17 65% 63%;
+    --primary-foreground: 24 12% 9%;
+    --secondary: 24 9% 19%;
+    --secondary-foreground: 40 20% 91%;
+    --muted: 24 9% 17%;
+    --muted-foreground: 32 12% 67%;
+    --accent: 24 9% 21%;
+    --accent-foreground: 40 20% 91%;
+    --destructive: 2 65% 66%;
+    --destructive-foreground: 24 12% 9%;
+    --border: 24 8% 23%;
+    --input: 24 8% 38%;
+    --ring: 17 65% 63%;
+
+    --truth: 150 40% 60%;
+    --falsehood: 2 70% 70%;
+    --uncertain: 38 75% 62%;
+
+    --left-3: 217 60% 45%;
+    --left-2: 214 60% 58%;
+    --left-1: 211 55% 72%;
+    --center: 35 8% 55%;
+    --right-1: 6 62% 74%;
+    --right-2: 4 62% 60%;
+    --right-3: 2 60% 46%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-10 w-full rounded-md border border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm;
+  }
+  .link {
+    @apply font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary;
+  }
+}

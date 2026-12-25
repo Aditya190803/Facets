@@ -2,6 +2,9 @@
 
 Last updated: 2026-07-12
 
+> Kept as a planning record. Sections 2, 3 and 5 describe Facets before December 2026. Paid plans
+> have since been dropped, and the catalogue now covers about 100 outlets worldwide.
+
 References: [Ground News About](https://ground.news/about), [Rating system](https://ground.news/rating-system), [How it works (Help)](https://help.ground.news/en/articles/485057), [Vantage features](https://help.ground.news/en/articles/7541441), [Blindspot](https://ground.news/blindspot).
 
 ---

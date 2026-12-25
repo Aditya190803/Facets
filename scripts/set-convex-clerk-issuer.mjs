@@ -9,7 +9,7 @@ import { resolve } from "path";
 
 const envPath = resolve(process.cwd(), ".env.local");
 if (!existsSync(envPath)) {
-  console.error("Missing .env.local — run: bun run env:clerk");
+  console.error("Missing .env.local — run: pnpm run env:clerk");
   process.exit(1);
 }
 
