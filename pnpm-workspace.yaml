@@ -4,6 +4,8 @@ catalog:
   vite-plus: 0.2.8
   "@vitest/coverage-v8": 4.1.10
 overrides:
+  ws: ^8.23.1
+  source-map-js: ^1.2.2
   vite: "catalog:"
   vitest: "catalog:"
 peerDependencyRules:
