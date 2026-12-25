@@ -1,100 +1,46 @@
-import { v } from 'convex/values';
-import { mutation, query } from './_generated/server';
+import { ConvexError, v } from "convex/values";
+import { mutation, query, type QueryCtx } from "./_generated/server";
+import { requireUserId } from "./lib/auth";
 
-async function requireUser(ctx: { auth: { getUserIdentity: () => Promise<{ subject: string } | null> } }) {
-  const identity = await ctx.auth.getUserIdentity();
-  if (!identity) throw new Error('Not authenticated');
-  return identity.subject;
+async function outletRow(ctx: QueryCtx, externalId: string) {
+  return ctx.db
+    .query("outlets")
+    .withIndex("by_externalId", (q) => q.eq("externalId", externalId))
+    .first();
 }
 
-export const list = query({
+/** Ids of the outlets the reader follows. */
+export const mine = query({
   args: {},
   handler: async (ctx) => {
-    const userId = await requireUser(ctx);
-    const rows = await ctx.db
-      .query('userFollows')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
-      .collect();
-    const follows = [];
-    for (const row of rows) {
-      const outlet = await ctx.db.get(row.outletId);
-      if (outlet) {
-        follows.push({
-          outletId: outlet.externalId,
-          name: outlet.name,
-          biasLabel: outlet.biasLabel,
-        });
-      }
+    const userId = await requireUserId(ctx);
+    const follows = await ctx.db
+      .query("userFollows")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .take(300);
+    const outletIds: string[] = [];
+    for (const f of follows) {
+      const outlet = await ctx.db.get(f.outletId);
+      if (outlet) outletIds.push(outlet.externalId);
     }
-    return { follows };
+    return { outletIds };
   },
 });
 
-export const follow = mutation({
-  args: { outletExternalId: v.string() },
+export const setFollowing = mutation({
+  args: { outletId: v.string(), following: v.boolean() },
   handler: async (ctx, args) => {
-    const userId = await requireUser(ctx);
-    const outlet = await ctx.db
-      .query('outlets')
-      .withIndex('by_externalId', (q) => q.eq('externalId', args.outletExternalId))
-      .first();
-    if (!outlet) throw new Error('outlet not found');
+    const userId = await requireUserId(ctx);
+    const outlet = await outletRow(ctx, args.outletId);
+    if (!outlet) throw new ConvexError("Outlet not found.");
     const existing = await ctx.db
-      .query('userFollows')
-      .withIndex('by_user_outlet', (q) => q.eq('userId', userId).eq('outletId', outlet._id))
+      .query("userFollows")
+      .withIndex("by_user_outlet", (q) => q.eq("userId", userId).eq("outletId", outlet._id))
       .first();
-    if (!existing) {
-      await ctx.db.insert('userFollows', { userId, outletId: outlet._id });
+    if (args.following && !existing) {
+      await ctx.db.insert("userFollows", { userId, outletId: outlet._id });
+    } else if (!args.following && existing) {
+      await ctx.db.delete(existing._id);
     }
-    return { ok: true as const };
-  },
-});
-
-export const unfollow = mutation({
-  args: { outletExternalId: v.string() },
-  handler: async (ctx, args) => {
-    const userId = await requireUser(ctx);
-    const outlet = await ctx.db
-      .query('outlets')
-      .withIndex('by_externalId', (q) => q.eq('externalId', args.outletExternalId))
-      .first();
-    if (!outlet) return { ok: true as const };
-    const existing = await ctx.db
-      .query('userFollows')
-      .withIndex('by_user_outlet', (q) => q.eq('userId', userId).eq('outletId', outlet._id))
-      .first();
-    if (existing) await ctx.db.delete(existing._id);
-    return { ok: true as const };
-  },
-});
-
-export const setBiasProfile = mutation({
-  args: { selfReportedLean: v.union(v.string(), v.null()) },
-  handler: async (ctx, args) => {
-    const userId = await requireUser(ctx);
-    const lean = args.selfReportedLean?.trim() || undefined;
-    const existing = await ctx.db
-      .query('userBiasProfile')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
-      .first();
-    const updatedAt = Date.now();
-    if (existing) {
-      await ctx.db.patch(existing._id, { selfReportedLean: lean, updatedAt });
-    } else {
-      await ctx.db.insert('userBiasProfile', { userId, selfReportedLean: lean, updatedAt });
-    }
-    return { ok: true as const, selfReportedLean: lean ?? null };
-  },
-});
-
-export const getBiasProfile = query({
-  args: {},
-  handler: async (ctx) => {
-    const userId = await requireUser(ctx);
-    const row = await ctx.db
-      .query('userBiasProfile')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
-      .first();
-    return { selfReportedLean: row?.selfReportedLean ?? null };
   },
 });

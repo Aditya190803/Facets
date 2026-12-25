@@ -1,19 +1,33 @@
-import type { NextConfig } from 'next';
-import path from 'path';
+import type { NextConfig } from "next";
+
+const moved = (source: string, destination: string) => ({ source, destination, permanent: true });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['convex'],
-  webpack: (config) => {
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      'react-router-dom': path.resolve(__dirname, 'src/lib/next-router-compat.tsx'),
-    };
-    return config;
+  poweredByHeader: false,
+  async redirects() {
+    return [
+      moved("/feed", "/"),
+      moved("/search-results", "/"),
+      moved("/dashboard", "/history"),
+      moved("/pricing", "/about"),
+      moved("/how-it-works", "/methodology"),
+      moved("/login", "/sign-in"),
+    ];
   },
-  turbopack: {
-    resolveAlias: {
-      'react-router-dom': './src/lib/next-router-compat.tsx',
-    },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

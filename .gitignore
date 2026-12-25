@@ -119,3 +119,6 @@ firestore-debug.log
 .vite
 .vercel
 .env*.local
+
+# Convex local deployments
+.convex

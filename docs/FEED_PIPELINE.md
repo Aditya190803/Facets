@@ -1,97 +1,39 @@
-# Feed pipeline — RSS seed + Exa enrich
+# How stories are made
 
-## Overview
+`ingest:run` runs every 30 minutes. Run it by hand with `npx convex run ingest:run`.
 
-Facets does **not** rely on a single outlet or a single API. Stories are built in two stages so the feed can show **many sources across left, center, and right** on the same headline.
+1. **Poll** (`convex/ingest.ts`). Fetches every enabled feed, skipping unchanged ones. A failing
+   feed is retried less often, up to once a day.
+2. **Parse** (`lib/feedParse.ts`, `lib/headline.ts`). Keeps the headline, link, date and up to 150
+   characters of summary as plain text. Drops tracking parameters and items that are not news.
+3. **Group** (`lib/cluster.ts`, `lib/storyRollup.ts`). An article joins the recent story whose
+   headlines share enough distinctive words, or starts a new one. Common headline words weigh less
+   (`lib/tokenWeights.ts`).
+4. **Roll up.** Each story stores its outlet count, bias spread, topics, countries and blindspot. A
+   small copy in `storyIndex` serves search and grouping, because Convex bills whole documents.
+5. **Merge.** Stories that turn out to be the same event are joined. Old links redirect.
+6. **Widen** (optional, needs `EXA_API_KEY`). Searches for more coverage of a few leading stories,
+   accepting only outlets in the catalogue.
+7. **Alert** readers who follow a topic the new headlines mention.
+8. **Publish.** Writes the newest 200 stories to one `feedSnapshot` document, which list pages read.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  Stage 1 — RSS (seed list)                                      │
-│  India outlets in convex/seedData.ts → feeds table → pollAll    │
-│  New articles → headline clean → cluster (title similarity)     │
-└────────────────────────────┬────────────────────────────────────┘
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Stage 2 — Exa (widen coverage)                                 │
-│  For thin clusters (few outlets): Exa queries per canonical     │
-│  title + site:thehindu.com, site:republicworld.com, …           │
-│  Only URLs matching seeded domains → insertArticle → cluster    │
-└────────────────────────────┬────────────────────────────────────┘
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Feed UI                                                        │
-│  stories.list ranks by distinct outlets + bias spread           │
-│  Shows ALL article chips per story (not capped at 4)            │
-└─────────────────────────────────────────────────────────────────┘
-```
+Steps 5, 7 and 8 are skipped when a run finds nothing new.
 
-## Cron (Convex)
+`maintenance:prune` runs daily: single-outlet stories go after 7 days, the rest after
+`STORY_RETENTION_DAYS`.
 
-`convex/crons.ts` every **15 minutes**:
+## Blindspots
 
-`internal.feedPoll.ingestFeed` → `rss.pollAll` then `feedPoll.enrichFromExa` (up to 14 stories/run).
+The rules are in `lib/blindspotFormula.ts` and explained on the site at `/methodology`. The number
+of outlets we track on each side, by country, sets how much coverage to expect. Without that, a
+country where we track few left-leaning outlets would look full of left blindspots.
 
-No separate RSS-only cron required.
+## Changing the grouping
 
-## Manual commands
+Test changes against real headlines before deploying:
 
 ```bash
-# Outlets + feed URLs (once per deployment)
-npx convex run seed:seedOutlets
-
-# Full pipeline now
-npx convex run feedPoll:refreshFeed
-
-# RSS only (debug)
-npx convex run rss:pollAll
-
-# Optional title cleanup after rule changes
-npx convex run rssMutations:recomputeCanonicalTitles
+node scripts/clustering/run.mjs fetch    # download current headlines to .cache
+node scripts/clustering/run.mjs report   # list the groups they form
+node scripts/clustering/run.mjs weights  # rebuild lib/tokenWeights.ts
 ```
-
-## Environment
-
-| Var | Where | Purpose |
-|-----|--------|---------|
-| `EXA_API_KEY` | **Convex** | Stage 2 feed enrich + server verify Exa merge |
-| `NEXT_PUBLIC_EXA_API_KEY` | Next | Client verify search (optional) |
-| `OPENCODE_API_KEY` | Convex | Big Pickle fact-check |
-
-Push Convex vars: `bun run convex:env-push` (copies `EXA_API_KEY` from `NEXT_PUBLIC_EXA_API_KEY` if empty).
-
-## Verify path
-
-`verify.run` merges:
-
-1. Client `searchResults` (Exa/Tavily from browser)
-2. Server `verifyEnrich.searchCoverageForVerify` (Exa on Convex, India outlet–biased queries)
-
-Then Big Pickle sees a wider “how everyone is showing it” context.
-
-## Ranking
-
-`stories.list` sorts by:
-
-- distinct outlet count (primary)
-- number of bias buckets with coverage
-- total source count
-- then recency
-
-Logged-in users still get a small boost for stories touching **Following** outlets.
-
-## Limits / cost
-
-- Exa enrich: ~14 stories × ~6 queries × 10 results per cron tick (throttled with ~180ms between calls).
-- Only **seeded** India domains are ingested (`convex/lib/outletFromUrl.ts`).
-- Clusters with ≥9 distinct outlets are skipped for enrich.
-
-## Files
-
-| File | Role |
-|------|------|
-| `convex/rss.ts` | RSS poll |
-| `convex/feedPoll.ts` | `ingestFeed`, `enrichFromExa`, `refreshFeed` |
-| `convex/feedEnrichQueries.ts` | Pick stories to widen |
-| `convex/lib/exaClient.ts` | Exa HTTP |
-| `convex/verifyEnrich.ts` | Verify-side Exa |
-| `convex/rssMutations.ts` | insert + cluster attach |

@@ -1,139 +1,110 @@
-import { v } from 'convex/values';
-import { internalMutation, query } from './_generated/server';
-import { entitlementsForPlan, normalizePlan } from './lib/entitlements';
-import { monthStartMs } from './lib/time';
+import { v } from "convex/values";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { requireUserId } from "./lib/auth";
+import { safeHttpUrl } from "./lib/text";
+import { DAY_MS } from "./lib/time";
 
-type StoredResult = {
-  success?: boolean;
+type Stored = {
   data?: {
-    veracity?: string;
-    confidence?: number;
     explanation?: string;
-    sources?: { name: string; url: string }[];
+    correctedInfo?: string;
+    sources?: { name?: string; url?: string }[];
   };
   contentPreview?: string;
-  slug?: string;
+  articleUrl?: string;
 };
 
-function parseStored(json: string): StoredResult {
+function present(row: Doc<"verifications">) {
+  let stored: Stored = {};
   try {
-    return JSON.parse(json) as StoredResult;
+    stored = JSON.parse(row.resultJson) as Stored;
   } catch {
-    return {};
+    // Unreadable legacy row: show the verdict without details.
   }
+  const sources = [];
+  for (const s of stored.data?.sources ?? []) {
+    const url = safeHttpUrl(s.url);
+    if (url) sources.push({ name: s.name || new URL(url).hostname, url });
+  }
+  return {
+    id: row._id,
+    slug: row.slug ?? row.contentHash,
+    claim: stored.contentPreview ?? "Fact check",
+    articleUrl: safeHttpUrl(stored.articleUrl),
+    veracity: row.veracity,
+    // Some early rows stored confidence as 0..1.
+    confidence: Math.round(row.confidence <= 1 ? row.confidence * 100 : row.confidence),
+    explanation: stored.data?.explanation ?? "",
+    correctedInfo: stored.data?.correctedInfo ?? null,
+    sources,
+    createdAt: row.createdAt,
+  };
 }
 
 export const save = internalMutation({
   args: {
-    userId: v.optional(v.string()),
-    storyId: v.optional(v.id('storyClusters')),
-    slug: v.optional(v.string()),
+    userId: v.string(),
+    slug: v.string(),
     contentHash: v.string(),
     veracity: v.string(),
     confidence: v.number(),
     resultJson: v.string(),
   },
   handler: async (ctx, args) => {
-    await ctx.db.insert('verifications', {
-      userId: args.userId,
-      storyId: args.storyId,
-      slug: args.slug ?? args.contentHash,
-      contentHash: args.contentHash,
-      veracity: args.veracity,
-      confidence: args.confidence,
-      resultJson: args.resultJson,
-      createdAt: Date.now(),
-    });
+    await ctx.db.insert("verifications", { ...args, createdAt: Date.now(), shareable: true });
   },
 });
 
-export const listForUser = query({
+/** The same reader checking the same text within a day gets the same result. */
+export const findRecent = internalQuery({
+  args: { userId: v.string(), contentHash: v.string() },
+  handler: async (ctx, args) => {
+    const rows = await ctx.db
+      .query("verifications")
+      .withIndex("by_contentHash", (q) => q.eq("contentHash", args.contentHash))
+      .order("desc")
+      .take(20);
+    const hit = rows.find(
+      (r) => r.userId === args.userId && r.shareable && r.createdAt > Date.now() - DAY_MS,
+    );
+    return hit?.slug ?? null;
+  },
+});
+
+export const listMine = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error('Not authenticated');
+    const userId = await requireUserId(ctx);
     const rows = await ctx.db
-      .query('verifications')
-      .withIndex('by_user_created', (q) => q.eq('userId', identity.subject))
-      .order('desc')
-      .take(args.limit ?? 50);
-    return {
-      verifications: rows.map((r) => {
-        const stored = parseStored(r.resultJson);
-        const slug = r.slug ?? stored.slug ?? r.contentHash;
-        const preview = stored.contentPreview ?? stored.data?.explanation?.slice(0, 80) ?? 'Verification';
-        return {
-          id: r._id,
-          slug,
-          query: preview,
-          title: preview,
-          timestamp: new Date(r.createdAt).toISOString(),
-          resultType: 'verification' as const,
-          veracity: r.veracity,
-          confidence: r.confidence,
-          result: stored.data,
-        };
-      }),
-    };
+      .query("verifications")
+      .withIndex("by_user_created", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(Math.min(Math.max(1, args.limit ?? 50), 200));
+    return rows.map(present);
   },
 });
 
-export const getBySlugOrHash = query({
+/** Anyone with the link can read a shareable result. Older ones stay private to their owner. */
+export const getBySlug = query({
   args: { slug: v.string() },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
-    const slug = args.slug.trim();
-    if (!slug) return null;
-
-    let row = await ctx.db
-      .query('verifications')
-      .withIndex('by_slug', (q) => q.eq('slug', slug))
-      .order('desc')
-      .first();
-
-    if (!row) {
-      row = await ctx.db
-        .query('verifications')
-        .withIndex('by_contentHash', (q) => q.eq('contentHash', slug))
-        .order('desc')
-        .first();
-    }
-
-    if (!row) return null;
-    if (row.userId && identity?.subject !== row.userId) return null;
-
-    const stored = parseStored(row.resultJson);
-    return {
-      id: row._id,
-      slug: row.slug ?? stored.slug ?? row.contentHash,
-      contentHash: row.contentHash,
-      veracity: row.veracity,
-      confidence: row.confidence,
-      createdAt: row.createdAt,
-      result: stored,
-    };
+    const rows = await ctx.db
+      .query("verifications")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .order("desc")
+      .take(20);
+    const row = rows.find((r) => r.shareable || (identity && r.userId === identity.subject));
+    return row ? { ...present(row), isMine: row.userId === identity?.subject } : null;
   },
 });
 
-export const assertCanVerifyInternal = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error('Not authenticated');
-    const userId = identity.subject;
-    const sub = await ctx.db
-      .query('subscriptions')
-      .withIndex('by_user', (q) => q.eq('userId', userId))
-      .first();
-    const plan = normalizePlan(sub?.status === 'active' ? sub.plan : 'free');
-    const { limits } = entitlementsForPlan(plan);
-    const since = monthStartMs();
-    const used = await ctx.db
-      .query('verifications')
-      .withIndex('by_user_created', (q) => q.eq('userId', userId).gte('createdAt', since))
-      .collect();
-    if (used.length >= limits.verificationsPerMonth) {
-      throw new Error('Monthly verification limit reached');
-    }
+export const remove = mutation({
+  args: { id: v.id("verifications") },
+  handler: async (ctx, args) => {
+    const userId = await requireUserId(ctx);
+    const row = await ctx.db.get(args.id);
+    if (row?.userId === userId) await ctx.db.delete(row._id);
   },
 });

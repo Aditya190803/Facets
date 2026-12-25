@@ -4,18 +4,17 @@
  * Requires: CLOUDFLARE_API_TOKEN (Zone DNS:Edit)
  * Optional: CLOUDFLARE_ZONE_ID — auto-resolved for adityamer.dev if omitted
  */
-import { spawnSync } from 'node:child_process';
 
-const ZONE_NAME = 'adityamer.dev';
+const ZONE_NAME = "adityamer.dev";
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const ZONE_ID = process.env.CLOUDFLARE_ZONE_ID;
 
 const RECORDS = [
-  { name: 'accounts.facets', content: 'accounts.clerk.services' },
-  { name: 'clerk.facets', content: 'frontend-api.clerk.services' },
-  { name: 'clkmail.facets', content: 'mail.shc4l5qfg9iy.clerk.services' },
-  { name: 'clk._domainkey.facets', content: 'dkim1.shc4l5qfg9iy.clerk.services' },
-  { name: 'clk2._domainkey.facets', content: 'dkim2.shc4l5qfg9iy.clerk.services' },
+  { name: "accounts.facets", content: "accounts.clerk.services" },
+  { name: "clerk.facets", content: "frontend-api.clerk.services" },
+  { name: "clkmail.facets", content: "mail.shc4l5qfg9iy.clerk.services" },
+  { name: "clk._domainkey.facets", content: "dkim1.shc4l5qfg9iy.clerk.services" },
+  { name: "clk2._domainkey.facets", content: "dkim2.shc4l5qfg9iy.clerk.services" },
 ];
 
 async function cf(path, init = {}) {
@@ -23,7 +22,7 @@ async function cf(path, init = {}) {
     ...init,
     headers: {
       Authorization: `Bearer ${TOKEN}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...init.headers,
     },
   });
@@ -49,15 +48,15 @@ async function listRecords(zoneId) {
 
 async function upsertRecord(zoneId, { name, content }, existing) {
   const match = existing.find((r) => r.name === name);
-  const payload = { type: 'CNAME', name, content, proxied: false, ttl: 1 };
+  const payload = { type: "CNAME", name, content, proxied: false, ttl: 1 };
 
   if (match) {
-    if (match.type === 'CNAME' && match.content === content && match.proxied === false) {
+    if (match.type === "CNAME" && match.content === content && match.proxied === false) {
       console.log(`ok  ${name} → ${content} (already correct)`);
       return;
     }
     await cf(`/zones/${zoneId}/dns_records/${match.id}`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: JSON.stringify(payload),
     });
     console.log(`updated ${name} → ${content}`);
@@ -65,14 +64,14 @@ async function upsertRecord(zoneId, { name, content }, existing) {
   }
 
   await cf(`/zones/${zoneId}/dns_records`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify(payload),
   });
   console.log(`added ${name} → ${content}`);
 }
 
 if (!TOKEN) {
-  console.error('Set CLOUDFLARE_API_TOKEN (Zone DNS:Edit for adityamer.dev)');
+  console.error("Set CLOUDFLARE_API_TOKEN (Zone DNS:Edit for adityamer.dev)");
   process.exit(1);
 }
 
@@ -83,7 +82,7 @@ try {
   for (const record of RECORDS) {
     await upsertRecord(zoneId, record, existing);
   }
-  console.log('\nDone. Wait 1–5 min, then run Verify in Clerk Dashboard.');
+  console.log("\nDone. Wait 1–5 min, then run Verify in Clerk Dashboard.");
 } catch (err) {
   console.error(err.message ?? err);
   process.exit(1);

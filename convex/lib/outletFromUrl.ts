@@ -1,20 +1,18 @@
-import { OUTLET_SEED } from '../seedData';
+import { OUTLET_SEED, type OutletSeedRow } from "../seedData";
+import { normalizeDomain } from "./text";
 
-export function hostFromUrl(url: string): string | null {
-  try {
-    return new URL(url).hostname.replace(/^www\./i, '').toLowerCase();
-  } catch {
-    return null;
-  }
+const BY_HOST = new Map<string, OutletSeedRow>();
+for (const outlet of OUTLET_SEED) {
+  for (const host of [outlet.domain, ...(outlet.aliases ?? [])]) BY_HOST.set(host, outlet);
 }
 
-/** Match article URL to seeded India outlet (external id). */
-export function outletExternalIdForUrl(url: string): string | null {
-  const host = hostFromUrl(url);
-  if (!host) return null;
-  for (const o of OUTLET_SEED) {
-    const d = o.domain.toLowerCase();
-    if (host === d || host.endsWith(`.${d}`)) return o.id;
+/** Finds the catalogue outlet for a URL or host, trying parent domains in turn. */
+export function outletForHost(urlOrHost: string): OutletSeedRow | null {
+  let host = normalizeDomain(urlOrHost);
+  while (host.includes(".")) {
+    const hit = BY_HOST.get(host);
+    if (hit) return hit;
+    host = host.slice(host.indexOf(".") + 1);
   }
   return null;
 }
