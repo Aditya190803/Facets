@@ -2,37 +2,27 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
 import { ErrorText } from "@/components/ErrorText";
 import { ShareButton } from "@/components/ShareButton";
-import { Loading } from "@/components/account/Following";
 import { EmptyState, Page } from "@/components/layout/Page";
 import { Button } from "@/components/ui/button";
+import { unwrap } from "@/lib/actionResult";
+import { removeFactCheckAction } from "@/lib/actions";
 import { timeAgo } from "@/lib/format";
 import { useTask } from "@/lib/useTask";
 import { verdictOf } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
+import type { VerificationResult } from "@/server/verifications";
 
-export function ResultView({ slug }: { slug: string }) {
+export function ResultView({ result }: { result: VerificationResult | null }) {
   const router = useRouter();
-  const { isLoading } = useConvexAuth();
-  const result = useQuery(api.verifications.getBySlug, isLoading ? "skip" : { slug });
-  const remove = useMutation(api.verifications.remove);
   const { busy, error, run } = useTask();
 
-  if (result === undefined) {
-    return (
-      <Page narrow title="Fact-check">
-        <Loading />
-      </Page>
-    );
-  }
   if (result === null) {
     return (
       <Page narrow title="Fact-check">
         <EmptyState title="This result is not available">
-          It may have been deleted, or it is private to another account.{" "}
+          It may have been deleted, or the link may be incomplete.{" "}
           <Link href="/verify" className="link">
             Check a claim
           </Link>
@@ -109,7 +99,7 @@ export function ResultView({ slug }: { slug: string }) {
             onClick={async () => {
               if (!confirm("Delete this fact-check? Its link will stop working.")) return;
               await run(async () => {
-                await remove({ id: result.id });
+                await unwrap(removeFactCheckAction(result.id));
                 router.push("/history");
               });
             }}

@@ -1,50 +1,40 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useConvexAuth, useMutation } from "convex/react";
-import { api } from "../../../convex/_generated/api";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/format";
 
+/** The parent owns the state and updates it at once; `onChange` rejects if saving failed. */
 export function FollowButton({
-  outletId,
   name,
   following,
+  onChange,
 }: {
-  outletId: string;
   name: string;
   following: boolean;
+  onChange: (following: boolean) => Promise<void>;
 }) {
   const router = useRouter();
-  const { isLoading, isAuthenticated } = useConvexAuth();
+  const pathname = usePathname();
+  const { isLoaded, isSignedIn } = useAuth();
   const [error, setError] = useState<string | null>(null);
-  const setFollowing = useMutation(api.follows.setFollowing).withOptimisticUpdate(
-    (store, { outletId: id, following: next }) => {
-      const mine = store.getQuery(api.follows.mine, {});
-      if (!mine) return;
-      const others = mine.outletIds.filter((o) => o !== id);
-      store.setQuery(
-        api.follows.mine,
-        {},
-        {
-          ...mine,
-          outletIds: next ? [...others, id] : others,
-        },
-      );
-    },
-  );
+  const [busy, setBusy] = useState(false);
 
   async function toggle() {
-    if (!isAuthenticated) {
-      router.push(`/sign-in?redirect_url=${encodeURIComponent(location.pathname)}`);
+    if (!isSignedIn) {
+      router.push(`/sign-in?redirect_url=${encodeURIComponent(pathname)}`);
       return;
     }
     setError(null);
+    setBusy(true);
     try {
-      await setFollowing({ outletId, following: !following });
+      await onChange(!following);
     } catch (e) {
       setError(errorMessage(e));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -53,9 +43,12 @@ export function FollowButton({
       <Button
         size="sm"
         variant={following ? "secondary" : "outline"}
-        disabled={isLoading}
+        disabled={!isLoaded}
+        aria-busy={busy}
         aria-label={`${following ? "Unfollow" : "Follow"} ${name}`}
-        onClick={toggle}
+        onClick={() => {
+          if (!busy) void toggle();
+        }}
       >
         {following ? "Following" : "Follow"}
       </Button>

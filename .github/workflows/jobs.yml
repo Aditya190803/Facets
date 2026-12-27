@@ -1,0 +1,51 @@
+name: Jobs
+
+# Runs only on the default branch, and only once the repository variable JOBS_ENABLED is
+# "true". See docs/DEPLOY.md.
+on:
+  schedule:
+    # Off the hour and half hour, when GitHub delays the most scheduled runs.
+    - cron: "7,37 * * * *" # news
+    - cron: "48 3 * * *" # prune
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        type: choice
+        options: [ingest, prune, rebuild]
+        default: ingest
+
+permissions:
+  contents: read
+
+env:
+  JOB: >-
+    ${{ inputs.job
+    || (github.event.schedule == '48 3 * * *' && 'prune')
+    || 'ingest' }}
+
+jobs:
+  run:
+    if: vars.JOBS_ENABLED == 'true'
+    name: ${{ inputs.job || github.event.schedule }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # A run waits for the one before it. The database lease covers runs started elsewhere.
+    concurrency:
+      group: jobs-${{ inputs.job || github.event.schedule }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the job
+        run: pnpm run job "$JOB"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+          STORY_RETENTION_DAYS: ${{ vars.STORY_RETENTION_DAYS }}

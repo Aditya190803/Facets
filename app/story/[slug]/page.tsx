@@ -19,6 +19,9 @@ import { plural, timeAgo } from "@/lib/format";
 import { getStory } from "@/lib/stories";
 import type { Story } from "@/lib/types";
 
+/** Comparing framing waits for an AI model. */
+export const maxDuration = 90;
+
 type Props = { params: Promise<{ slug: string }> };
 
 async function loadStory(params: Props["params"]): Promise<Story> {

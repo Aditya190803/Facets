@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Re-apply Clerk dev keys into .env.local after `convex dev` overwrites the file.
- * Preserves Convex deployment lines; updates or appends Clerk + other LOCAL vars.
+ * Puts the Clerk dev keys into .env.local. Other lines stay as they are.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";

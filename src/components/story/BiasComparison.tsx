@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useAction, useConvexAuth } from "convex/react";
-import { api } from "../../../convex/_generated/api";
+import { useAuth } from "@clerk/nextjs";
 import { ErrorText } from "@/components/ErrorText";
 import { Button } from "@/components/ui/button";
+import { unwrap } from "@/lib/actionResult";
+import { compareFramingAction } from "@/lib/actions";
 import { useTask } from "@/lib/useTask";
 
 /** AI summary of how framing differs. The first signed-in reader to ask creates it for all. */
 export function BiasComparison({ slug, initial }: { slug: string; initial: string | null }) {
   const [summary, setSummary] = useState(initial);
-  const { isLoading, isAuthenticated } = useConvexAuth();
-  const generate = useAction(api.storyCompare.generate);
+  const { isLoaded, isSignedIn } = useAuth();
   const { busy, error, run } = useTask();
 
   return (
@@ -32,19 +32,19 @@ export function BiasComparison({ slug, initial }: { slug: string; initial: strin
           <p className="text-sm text-muted-foreground">
             Get a short AI summary of how left and right outlets word this story.
           </p>
-          {isAuthenticated ? (
+          {isSignedIn ? (
             <Button
               size="sm"
               disabled={busy}
               onClick={async () => {
-                const text = await run(() => generate({ slug }));
+                const text = await run(() => unwrap(compareFramingAction(slug)));
                 if (text) setSummary(text);
               }}
             >
               {busy ? "Comparing headlines…" : "Compare framing"}
             </Button>
           ) : (
-            !isLoading && (
+            isLoaded && (
               <Link
                 className="link text-sm"
                 href={`/sign-in?redirect_url=${encodeURIComponent(`/story/${slug}`)}`}

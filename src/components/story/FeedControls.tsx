@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { TOPICS } from "../../../convex/lib/topics";
+import { TOPICS } from "@/core/topics";
 import { countryLabel } from "@/lib/bias";
 import { cn } from "@/lib/utils";
 

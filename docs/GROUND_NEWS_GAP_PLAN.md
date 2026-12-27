@@ -72,7 +72,7 @@ See also [`FEED_PIPELINE.md`](./FEED_PIPELINE.md).
 | **Blindspot feed**  | **No** dedicated feed or Ground-style formula                                                            |
 | **Bias comparison** | **No** left-vs-right summary text                                                                        |
 | **Search**          | Client Exa/Tavily for **verify**; server Exa merge in `verify.run`; **no** global story search UI        |
-| **Verify**          | **Hero feature** — Convex Big Pickle + search context (different positioning than Ground)                |
+| **Verify**          | **Hero feature** — Big Pickle + search context (different positioning than Ground)                       |
 | **Personalization** | **Following** outlets boosts ranking; `userBiasProfile` optional                                         |
 | **Billing**         | Razorpay **Plus/Pro**; entitlements stub (`blindspot` flag on paid)                                      |
 | **Geo**             | **India national** focus, not global / US spectrum                                                       |
@@ -183,8 +183,8 @@ Ground parity targets: **multi-outlet clusters**, **bias bar**, **blindspot disc
 | **Outlet catalog**          | Expand to **30–50** India + intl sources; domain map in `seedData`                  |
 | **Factuality in UI**        | Badge per source on story page; filter low-factuality in enrich                     |
 | **Headline compare**        | Two-column **left vs right** (or lean buckets) headline excerpts                    |
-| **Bias comparison summary** | Convex action: Big Pickle **short** compare (not full verify) from cluster articles |
-| **Story search**            | Convex full-text or Exa: “find coverage of X” → cluster list                        |
+| **Bias comparison summary** | Server action: Big Pickle **short** compare (not full verify) from cluster articles |
+| **Story search**            | Postgres full-text or Exa: “find coverage of X” → cluster list                      |
 | **Clustering v2**           | Add **entities** (places, people) from title; tighten false merges                  |
 
 ### Phase 2 — Blindspot product (4–6 weeks)

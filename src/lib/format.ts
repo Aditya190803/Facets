@@ -1,4 +1,4 @@
-import { ConvexError } from "convex/values";
+import { UserError } from "@/core/userError";
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" });
 
@@ -20,8 +20,8 @@ export function timeAgo(ms: number, now = Date.now()): string {
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** ConvexError carries copy written for readers; anything else is an internal failure. */
+/** UserError carries copy written for readers; anything else is an internal failure. */
 export function errorMessage(e: unknown): string {
-  if (e instanceof ConvexError && typeof e.data === "string") return e.data;
+  if (e instanceof UserError) return e.message;
   return "Something went wrong. Please try again.";
 }

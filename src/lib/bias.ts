@@ -1,4 +1,4 @@
-import { BIAS_7, isLeftLean, isRightLean } from "../../convex/lib/biasScale";
+import { BIAS_7, isLeftLean, isRightLean } from "@/core/biasScale";
 
 export type Side = "left" | "center" | "right";
 export type BiasSpread = Record<string, number>;

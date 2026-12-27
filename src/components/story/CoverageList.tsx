@@ -7,7 +7,7 @@ import { factualityLabel, sideOf, type Side } from "@/lib/bias";
 import { cn } from "@/lib/utils";
 
 export type CoverageArticle = {
-  id: string;
+  id: number;
   title: string;
   summary: string | null;
   url: string;

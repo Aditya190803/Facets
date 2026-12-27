@@ -21,8 +21,8 @@ There are no paid plans, ads or trackers. Reading needs no account.
 
 ## Run it
 
-You need Node 22 or newer, pnpm, and free [Convex](https://convex.dev) and
-[Clerk](https://clerk.com) accounts. AI and email are optional.
+You need Node 22 or newer, pnpm, a Postgres database (Docker or a free [Neon](https://neon.com)
+account) and a free [Clerk](https://clerk.com) account. AI and email are optional.
 
 ```bash
 git clone https://github.com/Aditya190803/Facets.git
@@ -36,12 +36,14 @@ Then follow [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md). To host your own copy, see
 
 ## How it is built
 
-| Part     | Where                                                                           |
-| -------- | ------------------------------------------------------------------------------- |
-| Web app  | Next.js in [app](app) and [src](src)                                            |
-| Backend  | Convex functions in [convex](convex): database, feed polling, search, cron jobs |
-| Accounts | Clerk                                                                           |
-| AI       | OpenCode Zen through any OpenAI-compatible endpoint, with Exa for web search    |
+| Part     | Where                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------- |
+| Web app  | Next.js in [app](app) and [src](src)                                                      |
+| Database | Neon Postgres with Drizzle: [src/db](src/db) and [drizzle](drizzle)                       |
+| Backend  | [src/server](src/server) for data and jobs, [src/core](src/core) for grouping and ratings |
+| Schedule | GitHub Actions: [jobs.yml](.github/workflows/jobs.yml)                                    |
+| Accounts | Clerk                                                                                     |
+| AI       | NVIDIA's API or any OpenAI-compatible one, with Firecrawl for web search                  |
 
 - [How stories are made](docs/FEED_PIPELINE.md)
 - [Environment variables](docs/ENV.md)
@@ -50,7 +52,7 @@ Then follow [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md). To host your own copy, see
 ## Ratings
 
 Outlet ratings are the project's own editorial judgement, listed in
-[convex/seedData.ts](convex/seedData.ts). They are not copied from AllSides, Ad Fontes or Media
+[src/core/outletCatalogue.ts](src/core/outletCatalogue.ts). They are not copied from AllSides, Ad Fontes or Media
 Bias/Fact Check, whose terms do not allow it. Corrections with evidence are very welcome.
 
 ## License
