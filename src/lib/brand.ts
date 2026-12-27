@@ -1,6 +1,6 @@
 export const FACETS = {
   name: "Facets",
-  tagline: "Many sides. One story.",
+  tagline: "See every side of the story",
   description:
     "See how outlets across the political spectrum cover the same story. Free and open source.",
   repo: "https://github.com/Aditya190803/Facets",

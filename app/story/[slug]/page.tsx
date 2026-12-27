@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ShareButton } from "@/components/ShareButton";
 import { ArticleLink } from "@/components/story/ArticleLink";
-import { BiasBar } from "@/components/story/BiasBar";
+import { FRAME } from "@/components/layout/Page";
+import { BiasDot, SideKey } from "@/components/story/BiasBar";
 import { BiasComparison } from "@/components/story/BiasComparison";
 import { CoverageList } from "@/components/story/CoverageList";
+import { Gem } from "@/components/story/Gem";
 import { blindspotText } from "@/components/story/StoryList";
 import {
   countryLabel,
@@ -18,6 +20,7 @@ import {
 import { plural, timeAgo } from "@/lib/format";
 import { getStory } from "@/lib/stories";
 import type { Story } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /** Comparing framing waits for an AI model. */
 export const maxDuration = 90;
@@ -48,10 +51,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const SIDES: { id: Side; label: string }[] = [
-  { id: "left", label: "From the left" },
-  { id: "center", label: "From the center" },
-  { id: "right", label: "From the right" },
+const SIDES: { id: Side; label: string; rule: string }[] = [
+  { id: "left", label: "From the left", rule: "border-bias-left" },
+  { id: "center", label: "From the center", rule: "border-bias-center" },
+  { id: "right", label: "From the right", rule: "border-bias-right" },
 ];
 
 /** The newest headline from each side, next to each other. */
@@ -59,24 +62,27 @@ function SideBySide({ articles }: { articles: Story["articles"] }) {
   return (
     <section
       aria-label="One headline from each side"
-      className="grid gap-px border-y bg-border md:grid-cols-3"
+      className="grid gap-x-8 gap-y-10 md:grid-cols-3"
     >
-      {SIDES.map(({ id, label }) => {
+      {SIDES.map(({ id, label, rule }) => {
         const pick = articles.find((a) => sideOf(a.outlet.biasLabel) === id);
         return (
-          <div key={id} className="bg-background py-5 md:px-5 md:first:pl-0 md:last:pr-0">
-            <h2 className="text-sm font-semibold text-muted-foreground">{label}</h2>
+          <div key={id} className={cn("border-t-4 pt-4", rule)}>
+            <h2 className="text-base font-semibold tracking-normal">{label}</h2>
             {pick ? (
               <>
                 <ArticleLink
                   url={pick.url}
                   outletId={pick.outlet.id}
                   bias={pick.outlet.biasLabel}
-                  className="mt-2 block font-display text-lg font-semibold leading-snug decoration-primary/50 underline-offset-4 hover:underline"
+                  className="mt-3 block text-2xl font-semibold leading-tight tracking-tight underline-offset-4 hover:underline"
                 >
                   {pick.title}
                 </ArticleLink>
-                <p className="mt-2 text-sm text-muted-foreground">{pick.outlet.name}</p>
+                <p className="mt-3 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">{pick.outlet.name}</span>
+                  <BiasDot label={pick.outlet.biasLabel} />
+                </p>
               </>
             ) : (
               <p className="mt-2 text-muted-foreground">No coverage found yet.</p>
@@ -114,89 +120,98 @@ export default async function StoryPage({ params }: Props) {
   const { left, right } = sideCounts(story.biasSpread);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-      <header className="max-w-4xl">
-        <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-          {story.title}
-        </h1>
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <p className="text-sm text-muted-foreground">
+    <>
+      <div className={cn(FRAME, "relative")}>
+        <div className="py-10 lg:flex lg:min-h-[29rem] lg:max-w-[62%] lg:flex-col lg:justify-center">
+          <h1 className="text-4xl font-semibold leading-[1.02] sm:text-6xl">{story.title}</h1>
+          <p className="mt-5 text-muted-foreground">
             {plural(story.articleCount, "article")} from {plural(story.outletCount, "outlet")}.
             First seen {timeAgo(story.firstSeenAt)}, updated {timeAgo(story.lastUpdatedAt)}.
           </p>
-          <ShareButton title={story.title} />
+          <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <SideKey spread={story.biasSpread} />
+            <ShareButton title={story.title} />
+          </div>
+          {story.blindspotSide && (
+            <p className="mt-6 max-w-2xl border-l-4 border-foreground pl-4">
+              <strong>{blindspotText(story.blindspotSide)}.</strong> {story.blindspotReason}.{" "}
+              <Link href="/methodology#blindspots" className="link">
+                How we decide
+              </Link>
+            </p>
+          )}
         </div>
-      </header>
-
-      <div className="mt-8">
-        <BiasBar spread={story.biasSpread} large />
-        {story.blindspotSide && (
-          <p className="mt-4">
-            <strong className="text-primary">{blindspotText(story.blindspotSide)}.</strong>{" "}
-            {story.blindspotReason}.{" "}
-            <Link href="/methodology#blindspots" className="link">
-              How we decide
-            </Link>
-          </p>
-        )}
+        <Gem
+          spread={story.biasSpread}
+          quiet={story.blindspotSide}
+          halo
+          className="absolute -right-20 -top-24 hidden w-[min(42rem,48vw)] lg:block"
+        />
       </div>
 
-      <div className="mt-8">
-        <SideBySide articles={story.articles} />
-      </div>
-
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_18rem]">
-        <section aria-labelledby="coverage" className="min-w-0">
-          <h2 id="coverage" className="mb-4 font-display text-2xl font-semibold">
-            All coverage
-          </h2>
-          <CoverageList
-            articles={story.articles.map((a) => ({
-              id: a.id,
-              title: a.title,
-              summary: a.summary,
-              url: a.url,
-              when: timeAgo(a.publishedAt),
-              outlet: a.outlet,
-            }))}
-          />
-        </section>
-        <aside className="space-y-8">
-          {(story.biasComparison || (left > 0 && right > 0)) && (
-            <BiasComparison slug={story.slug} initial={story.biasComparison} />
-          )}
-          <section aria-labelledby="who">
-            <h2 id="who" className="mb-3 font-semibold">
-              Who is covering it
-            </h2>
-            <Breakdown
-              title="Factuality"
-              labels={outlets.map((o) => factualityLabel(o.factuality))}
-            />
-            <Breakdown title="Ownership" labels={outlets.map((o) => ownershipLabel(o.ownership))} />
-            <Breakdown title="Country" labels={outlets.map((o) => countryLabel(o.country))} />
-          </section>
-          {story.related.length > 0 && (
-            <section aria-labelledby="related">
-              <h2 id="related" className="border-b-2 border-foreground pb-2 font-semibold">
-                Related stories
+      <div className="relative border-t border-foreground bg-card">
+        <div className={cn(FRAME, "pb-24 pt-10")}>
+          <SideBySide articles={story.articles} />
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
+            <section aria-labelledby="coverage" className="min-w-0">
+              <h2 id="coverage" className="mb-3 text-3xl font-semibold">
+                All coverage
               </h2>
-              <ul className="divide-y">
-                {story.related.map((r) => (
-                  <li key={r.slug} className="py-3">
-                    <Link
-                      href={`/story/${r.slug}`}
-                      className="font-display font-semibold leading-snug underline-offset-4 hover:underline"
-                    >
-                      {r.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <CoverageList
+                articles={story.articles.map((a) => ({
+                  id: a.id,
+                  title: a.title,
+                  summary: a.summary,
+                  url: a.url,
+                  when: timeAgo(a.publishedAt),
+                  outlet: a.outlet,
+                }))}
+              />
             </section>
-          )}
-        </aside>
+            <aside className="space-y-8">
+              {(story.biasComparison || (left > 0 && right > 0)) && (
+                <BiasComparison slug={story.slug} initial={story.biasComparison} />
+              )}
+              <section aria-labelledby="who">
+                <h2 id="who" className="mb-3 text-xl font-semibold">
+                  Who is covering it
+                </h2>
+                <Breakdown
+                  title="Factuality"
+                  labels={outlets.map((o) => factualityLabel(o.factuality))}
+                />
+                <Breakdown
+                  title="Ownership"
+                  labels={outlets.map((o) => ownershipLabel(o.ownership))}
+                />
+                <Breakdown title="Country" labels={outlets.map((o) => countryLabel(o.country))} />
+              </section>
+              {story.related.length > 0 && (
+                <section aria-labelledby="related">
+                  <h2
+                    id="related"
+                    className="border-b border-foreground pb-3 text-xl font-semibold"
+                  >
+                    Related stories
+                  </h2>
+                  <ul className="divide-y">
+                    {story.related.map((r) => (
+                      <li key={r.slug} className="py-3">
+                        <Link
+                          href={`/story/${r.slug}`}
+                          className="font-semibold leading-snug underline-offset-4 hover:underline"
+                        >
+                          {r.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </aside>
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { tabClass } from "@/components/ui/tab";
 import { TOPICS } from "@/core/topics";
 import { countryLabel } from "@/lib/bias";
-import { cn } from "@/lib/utils";
 
 type Filters = { topic?: string; country?: string; sort?: string };
 
@@ -19,9 +19,9 @@ export function FeedControls({ filters, countries }: { filters: Filters; countri
   const router = useRouter();
   const topics = [{ id: undefined, label: "All" }, ...TOPICS];
   return (
-    <div className="flex flex-col gap-3 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 border-b lg:flex-row lg:items-center lg:justify-between">
       <nav aria-label="Topics" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-        <ul className="flex gap-1 text-sm">
+        <ul className="flex gap-6">
           {topics.map(({ id, label }) => {
             const active = filters.topic === id;
             return (
@@ -29,12 +29,7 @@ export function FeedControls({ filters, countries }: { filters: Filters; countri
                 <Link
                   href={feedHref({ ...filters, topic: id })}
                   aria-current={active ? "true" : undefined}
-                  className={cn(
-                    "block whitespace-nowrap rounded-md px-3 py-1.5 -outline-offset-2",
-                    active
-                      ? "bg-foreground font-medium text-background"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
+                  className={tabClass(active)}
                 >
                   {label}
                 </Link>
@@ -43,7 +38,7 @@ export function FeedControls({ filters, countries }: { filters: Filters; countri
           })}
         </ul>
       </nav>
-      <div className="flex gap-2">
+      <div className="order-first flex gap-2 lg:order-none">
         <select
           aria-label="Outlet country"
           className="field h-9 w-auto min-w-0 flex-1 lg:flex-none"

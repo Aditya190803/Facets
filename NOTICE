@@ -1,2 +1,5 @@
 Facets
 Copyright 2026 Facets contributors
+
+Icons in src/components/ui/icons.tsx are from Rune Icons (https://runeicons.com),
+licensed under the Apache License 2.0, converted to React components.

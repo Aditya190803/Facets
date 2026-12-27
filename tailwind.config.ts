@@ -11,7 +11,6 @@ export default {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Georgia", "serif"],
       },
       colors: {
         border: token("border"),
@@ -26,6 +25,7 @@ export default {
         accent: pair("accent"),
         popover: pair("popover"),
         card: pair("card"),
+        facet: { DEFAULT: token("facet"), faint: token("facet-faint") },
         truth: token("truth"),
         falsehood: token("falsehood"),
         uncertain: token("uncertain"),
@@ -50,11 +50,12 @@ export default {
             "--tw-prose-invert-headings": "hsl(var(--foreground))",
             "--tw-prose-invert-links": "hsl(var(--primary))",
             "--tw-prose-invert-bullets": "hsl(var(--muted-foreground))",
-            "h2, h3": { fontFamily: "var(--font-display)", textWrap: "balance" },
+            "h2, h3": { textWrap: "balance" },
             a: { textUnderlineOffset: "4px" },
           },
         },
       },
+      maxWidth: { site: "84rem" },
       borderRadius: {
         lg: "calc(var(--radius) + 2px)",
         md: "var(--radius)",

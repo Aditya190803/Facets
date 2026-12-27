@@ -8,7 +8,7 @@ type AuthPageLayoutProps = {
 
 export function AuthPageLayout({ mode, children }: AuthPageLayoutProps) {
   return (
-    <div className="mx-auto flex w-full max-w-[28rem] flex-col items-center px-4 pt-10">
+    <div className="mx-auto flex w-full max-w-[28rem] flex-col items-center px-4 pb-24 pt-10">
       {children}
       <p className="mt-6 max-w-sm text-center text-xs leading-relaxed text-muted-foreground">
         {mode === "sign-up" ? "By creating an account" : "By signing in"}, you agree to our{" "}

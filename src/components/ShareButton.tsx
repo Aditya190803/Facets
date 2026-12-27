@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CheckIcon, ShareIcon } from "@/components/ui/icons";
 
 /** Shares the current page through the system sheet, or copies its link. */
 export function ShareButton({ title }: { title: string }) {
@@ -26,7 +26,7 @@ export function ShareButton({ title }: { title: string }) {
 
   return (
     <Button variant="outline" size="sm" onClick={share}>
-      {status === "copied" ? <Check aria-hidden /> : <Share2 aria-hidden />}
+      {status === "copied" ? <CheckIcon /> : <ShareIcon />}
       <span role="status">
         {status === "copied" ? "Link copied" : status === "failed" ? "Could not copy" : "Share"}
       </span>

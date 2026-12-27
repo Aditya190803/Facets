@@ -4,7 +4,7 @@ import { unsubscribeByToken } from "@/server/newsletter";
 
 const page = (body: string) =>
   new Response(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Facets newsletter</title><body style="font-family:Georgia,serif;max-width:32rem;margin:15vh auto;padding:0 1rem;color:#2b2320;background:#fbfaf8">${body}</body></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Facets newsletter</title><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem;color:#0f1319;background:#f6f7f9">${body}</body></html>`,
     {
       headers: {
         "Content-Type": "text/html; charset=utf-8",

@@ -1,6 +1,6 @@
 # Facets
 
-**Many sides. One story.** A free, open-source alternative to Ground News.
+**See every side of the story.** A free, open-source alternative to Ground News.
 
 Facets reads the public feeds of about 100 news outlets, groups reports of the same event, and
 shows how coverage splits between left, center and right.

@@ -1,18 +1,18 @@
 :root {
   color-scheme: light dark;
-  --bg: #fbfaf8;
-  --fg: #262120;
-  --muted: #6a625c;
-  --accent: #9f4e2d;
-  --border: #dfd8d2;
+  --bg: #f6f7f9;
+  --fg: #0f1319;
+  --muted: #515967;
+  --accent: #1d5fd8;
+  --border: #dadee4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1614;
-    --fg: #ede9e3;
-    --muted: #b5aca1;
-    --accent: #df8a63;
-    --border: #403834;
+    --bg: #0e1116;
+    --fg: #eceff3;
+    --muted: #a4acb7;
+    --accent: #7eb4f8;
+    --border: #2b323b;
   }
 }
 * {
@@ -33,8 +33,8 @@ main {
 h1 {
   margin: 0;
   font:
-    600 20px/1.25 Georgia,
-    serif;
+    600 20px/1.25 system-ui,
+    sans-serif;
 }
 p {
   margin: 0;

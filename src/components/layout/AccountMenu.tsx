@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth, UserButton } from "@clerk/nextjs";
-import { Bell, History, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BellIcon, HistoryIcon, SettingsIcon } from "@/components/ui/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Window event sent after alerts are marked read, so the bell can catch up. */
@@ -37,7 +37,7 @@ function AlertsLink() {
     <Button variant="ghost" size="icon" asChild>
       <Link href="/following#alerts" aria-label={unread ? `Alerts, ${unread} unread` : "Alerts"}>
         <span className="relative">
-          <Bell aria-hidden />
+          <BellIcon />
           {unread > 0 && (
             <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-background bg-primary" />
           )}
@@ -62,16 +62,8 @@ export function AccountMenu() {
       <AlertsLink />
       <UserButton>
         <UserButton.MenuItems>
-          <UserButton.Link
-            label="My fact-checks"
-            href="/history"
-            labelIcon={<History className="size-4" />}
-          />
-          <UserButton.Link
-            label="Facets settings"
-            href="/settings"
-            labelIcon={<Settings className="size-4" />}
-          />
+          <UserButton.Link label="My fact-checks" href="/history" labelIcon={<HistoryIcon />} />
+          <UserButton.Link label="Facets settings" href="/settings" labelIcon={<SettingsIcon />} />
         </UserButton.MenuItems>
       </UserButton>
     </div>

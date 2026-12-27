@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-/** Apple touch icon — Facets three-plane mark on brand terracotta. */
+/** Apple touch icon: the Facets stone on white. */
 export default function AppleIcon() {
   return new ImageResponse(
     <div
@@ -13,14 +13,13 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#c45c3a",
-        borderRadius: 40,
+        background: "#fff",
       }}
     >
-      <svg width="120" height="120" viewBox="0 0 48 48" fill="none">
-        <path d="M14 34V14l10 6v20l-10-6z" fill="#faf8f5" fillOpacity={0.92} />
-        <path d="M24 20l10-6v20l-10 6V20z" fill="#faf8f5" fillOpacity={0.55} />
-        <path d="M34 14v20l-6 3.5V17.5L34 14z" fill="#faf8f5" fillOpacity={0.35} />
+      <svg width="124" height="124" viewBox="0 0 26 26">
+        <path fill="#1d5fd8" d="M13 1 3 9l10 16z" />
+        <path fill="#cf2a35" d="m13 1 10 8-10 16z" />
+        <path fill="#fff" d="m13 6 4 4-4 6-4-6z" />
       </svg>
     </div>,
     { ...size },

@@ -29,7 +29,7 @@ export function ReadingMix() {
   const total = Object.values(spread ?? {}).reduce((a, b) => a + b, 0);
   return (
     <section aria-labelledby="mix">
-      <h2 id="mix" className="font-display text-2xl font-semibold">
+      <h2 id="mix" className="text-2xl font-semibold">
         Your reading mix
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
