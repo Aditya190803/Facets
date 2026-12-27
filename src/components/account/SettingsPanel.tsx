@@ -21,7 +21,7 @@ export type Dispute = {
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6 border-t py-8">
-      <h2 id={`${id}-title`} className="font-display text-2xl font-semibold">
+      <h2 id={`${id}-title`} className="text-2xl font-semibold">
         {title}
       </h2>
       <div className="mt-3 space-y-4">{children}</div>

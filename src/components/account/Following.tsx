@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
 import { ErrorText } from "@/components/ErrorText";
 import { StoryList } from "@/components/story/StoryList";
 import { Button } from "@/components/ui/button";
+import { CloseIcon } from "@/components/ui/icons";
 import { ALERTS_READ } from "@/components/layout/AccountMenu";
 import type { StoryCard } from "@/core/feed";
 import { unwrap } from "@/lib/actionResult";
@@ -38,7 +38,7 @@ function Topics({ topics }: { topics: string[] }) {
 
   return (
     <section aria-labelledby="topics">
-      <h2 id="topics" className="font-display text-2xl font-semibold">
+      <h2 id="topics" className="text-2xl font-semibold">
         Topics
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -60,9 +60,9 @@ function Topics({ topics }: { topics: string[] }) {
       <div className="mt-2">
         <ErrorText>{error}</ErrorText>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-2">
+      <ul className="mt-3 divide-y border-y empty:hidden">
         {topics.map((t) => (
-          <li key={t} className="flex items-center rounded-md bg-secondary pl-3 text-sm">
+          <li key={t} className="flex items-center justify-between">
             {t}
             <button
               type="button"
@@ -70,7 +70,7 @@ function Topics({ topics }: { topics: string[] }) {
               className="p-2 text-muted-foreground hover:text-foreground"
               onClick={() => run(() => unwrap(unfollowTopicAction(t)))}
             >
-              <X className="size-4" aria-hidden />
+              <CloseIcon />
             </button>
           </li>
         ))}
@@ -98,7 +98,7 @@ function Alerts({ alerts }: { alerts: Alert[] }) {
   return (
     <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-6">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="alerts-title" className="font-display text-2xl font-semibold">
+        <h2 id="alerts-title" className="text-2xl font-semibold">
           Alerts
         </h2>
         {alerts.some((a) => !isRead(a)) && (
@@ -142,7 +142,7 @@ function Alerts({ alerts }: { alerts: Alert[] }) {
 function ForYou({ stories, outletCount }: { stories: StoryCard[]; outletCount: number }) {
   return (
     <section aria-labelledby="for-you">
-      <h2 id="for-you" className="font-display text-2xl font-semibold">
+      <h2 id="for-you" className="text-2xl font-semibold">
         Stories for you
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

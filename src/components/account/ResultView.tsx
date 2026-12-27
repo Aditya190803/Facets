@@ -35,9 +35,7 @@ export function ResultView({ result }: { result: VerificationResult | null }) {
   return (
     <Page narrow title={result.claim} intro={`Checked ${timeAgo(result.createdAt)}`}>
       <div className="border-y py-6">
-        <p className={cn("font-display text-3xl font-semibold", verdict.className)}>
-          {verdict.label}
-        </p>
+        <p className={cn("text-3xl font-semibold", verdict.className)}>{verdict.label}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           The model reports {result.confidence}% confidence.
         </p>
@@ -50,7 +48,7 @@ export function ResultView({ result }: { result: VerificationResult | null }) {
       </div>
 
       <section aria-labelledby="sources" className="mt-8">
-        <h2 id="sources" className="font-display text-2xl font-semibold">
+        <h2 id="sources" className="text-2xl font-semibold">
           Sources
         </h2>
         {result.sources.length ? (

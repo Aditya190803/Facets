@@ -88,7 +88,7 @@ export function OutletDirectory({
         {shown.map((o) => (
           <li key={o.id} className="flex items-center justify-between gap-4 py-4">
             <div className="min-w-0">
-              <h2 className="font-display text-lg font-semibold leading-tight">
+              <h2 className="text-lg font-semibold leading-tight">
                 <a
                   href={`https://${o.domain}`}
                   target="_blank"

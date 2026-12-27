@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { ArticleLink } from "@/components/story/ArticleLink";
 import { BiasDot } from "@/components/story/BiasBar";
+import { tabClass } from "@/components/ui/tab";
 import { factualityLabel, sideOf, type Side } from "@/lib/bias";
-import { cn } from "@/lib/utils";
 
 export type CoverageArticle = {
   id: number;
@@ -31,26 +31,25 @@ export function CoverageList({ articles }: { articles: CoverageArticle[] }) {
 
   return (
     <div>
-      <div role="group" aria-label="Filter by side" className="flex flex-wrap gap-1 text-sm">
+      <div
+        role="group"
+        aria-label="Filter by side"
+        className="flex gap-6 overflow-x-auto border-b tabular-nums"
+      >
         {SIDES.map((s) => (
           <button
             key={s.label}
             type="button"
             aria-pressed={side === s.id}
             onClick={() => setSide(s.id)}
-            className={cn(
-              "rounded-md px-3 py-1.5 tabular-nums",
-              side === s.id
-                ? "bg-foreground font-medium text-background"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
+            className={tabClass(side === s.id)}
           >
             {s.label} {matching(s.id).length}
           </button>
         ))}
       </div>
       {shown.length ? (
-        <ul className="mt-2 divide-y">
+        <ul className="divide-y">
           {shown.map((a) => (
             <li key={a.id} className="py-5">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
@@ -59,12 +58,12 @@ export function CoverageList({ articles }: { articles: CoverageArticle[] }) {
                 <span>Factuality: {factualityLabel(a.outlet.factuality).toLowerCase()}</span>
                 <span>{a.when}</span>
               </p>
-              <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug">
+              <h3 className="mt-1.5 text-xl font-semibold leading-snug">
                 <ArticleLink
                   url={a.url}
                   outletId={a.outlet.id}
                   bias={a.outlet.biasLabel}
-                  className="decoration-primary/50 underline-offset-4 hover:underline"
+                  className="underline-offset-4 hover:underline"
                 >
                   {a.title}
                 </ArticleLink>

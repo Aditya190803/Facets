@@ -16,8 +16,8 @@ export function BiasComparison({ slug, initial }: { slug: string; initial: strin
   const { busy, error, run } = useTask();
 
   return (
-    <section aria-labelledby="framing" className="rounded-md border bg-card p-5">
-      <h2 id="framing" className="font-semibold">
+    <section aria-labelledby="framing" className="border-t-[3px] border-foreground pt-4">
+      <h2 id="framing" className="text-xl font-semibold">
         How the framing differs
       </h2>
       {summary ? (

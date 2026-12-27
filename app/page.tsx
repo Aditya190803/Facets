@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, Page } from "@/components/layout/Page";
+import { EmptyState, FRAME, Page } from "@/components/layout/Page";
+import { SideKey } from "@/components/story/BiasBar";
 import { FeedControls } from "@/components/story/FeedControls";
-import { blindspotText, LeadStory, StoryList } from "@/components/story/StoryList";
+import { Gem } from "@/components/story/Gem";
+import { BlindspotList, LeadStory, StoryList } from "@/components/story/StoryList";
+import { Button } from "@/components/ui/button";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { TOPICS } from "@/core/topics";
+import { FACETS } from "@/lib/brand";
 import { plural } from "@/lib/format";
 import { getBlindspots, getOutlets, getStories, searchStories } from "@/lib/stories";
-import { TOPICS } from "@/core/topics";
+import type { StoryCard } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -33,6 +40,69 @@ async function SearchResults({ q }: { q: string }) {
   );
 }
 
+/** Stories above the blindspots. */
+const FIRST_ROWS = 8;
+
+/** Long headlines get smaller type, so they stay inside the table of the stone. */
+const cutSize = (title: string) =>
+  title.length > 90
+    ? "lg:text-[1.2em]"
+    : title.length > 60
+      ? "lg:text-[1.45em]"
+      : "lg:text-[1.7em]";
+
+/** What Facets is, with the lead story cut into the stone beside it. */
+function Hero({ lead, outletCount }: { lead: StoryCard | undefined; outletCount: number }) {
+  return (
+    <div className={cn(FRAME, "relative")}>
+      <div className="lg:flex lg:min-h-[45.5vw] lg:max-w-[46%] lg:flex-col lg:justify-center lg:pb-10 xl:min-h-[min(45.5vw,41rem)]">
+        <h1 className="pt-10 text-5xl font-semibold leading-[0.96] sm:text-7xl lg:pt-0 lg:text-[clamp(3.5rem,6vw,5.5rem)]">
+          {FACETS.tagline}.
+        </h1>
+        <p className="mt-6 max-w-[25em] text-lg text-muted-foreground lg:text-xl">
+          Facets groups what {outletCount} outlets publish on the same event, so you can compare
+          them and spot who stayed silent.{" "}
+          <Link href="/methodology" className="link">
+            How it works
+          </Link>
+        </p>
+        <div className="mt-8">
+          <Button size="lg" asChild>
+            <a href="#stories">
+              Open today&apos;s stories <ArrowRightIcon />
+            </a>
+          </Button>
+        </div>
+      </div>
+      <article className="relative pb-10 pt-6 lg:static lg:p-0">
+        <div className="relative mx-auto max-w-lg lg:absolute lg:-right-20 lg:-top-[5.5rem] lg:mx-0 lg:max-w-none">
+          <div className="lg:stone relative">
+            <Gem
+              spread={lead?.biasSpread ?? {}}
+              quiet={lead?.blindspotSide}
+              halo
+              className="w-full"
+            />
+            {lead && (
+              <div className="lg:absolute lg:left-1/2 lg:top-1/2 lg:w-[17em] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:text-center">
+                <h2 className={cn("text-2xl font-semibold leading-[1.12]", cutSize(lead.title))}>
+                  <Link href={`/story/${lead.slug}`} className="underline-offset-4 hover:underline">
+                    {lead.title}
+                  </Link>
+                </h2>
+                <p className="mt-2 text-muted-foreground lg:text-[1em]">
+                  {plural(lead.outletCount, "outlet")}, one facet each
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+        {lead && <SideKey spread={lead.biasSpread} className="mt-4 lg:absolute lg:bottom-8" />}
+      </article>
+    </div>
+  );
+}
+
 export default async function HomePage({ searchParams }: Props) {
   const params = await searchParams;
   const q = first(params.q)?.slice(0, 200);
@@ -49,63 +119,74 @@ export default async function HomePage({ searchParams }: Props) {
     getBlindspots(undefined, 6),
   ]);
   const [lead, ...rest] = stories;
+  const filtered = topic || country || sort;
+  const heading =
+    TOPICS.find((t) => t.id === topic)?.label ?? (sort ? "Latest stories" : "All stories");
+
+  const list = (
+    <>
+      <FeedControls filters={filters} countries={countries} />
+      {filtered && lead && <LeadStory story={lead} />}
+      {lead ? (
+        <StoryList stories={rest.slice(0, FIRST_ROWS)} />
+      ) : (
+        <div className="py-10">
+          <EmptyState title="No stories here yet">
+            Nothing recent matches these filters.{" "}
+            <Link href="/" className="link">
+              See all stories
+            </Link>
+          </EmptyState>
+        </div>
+      )}
+    </>
+  );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-      <h1 className="font-display text-lg font-semibold">
-        Many sides. One story.{" "}
-        <span className="font-sans text-base font-normal text-muted-foreground">
-          See who is covering what, and who is not.{" "}
-          <Link href="/methodology" className="link">
-            How it works
-          </Link>
-        </span>
-      </h1>
-      <div className="mt-6">
-        <FeedControls filters={filters} countries={countries} />
-      </div>
-      <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_18rem]">
-        <section aria-label="Stories" className="min-w-0">
-          {lead ? (
-            <>
-              <LeadStory story={lead} />
-              <StoryList stories={rest} />
-            </>
-          ) : (
-            <EmptyState title="No stories here yet">
-              Nothing recent matches these filters.{" "}
-              <Link href="/" className="link">
-                See all stories
+    <>
+      {filtered ? (
+        <Page title={heading}>{list}</Page>
+      ) : (
+        <>
+          <Hero lead={lead} outletCount={outlets.length} />
+          <section
+            id="stories"
+            aria-label="Stories"
+            className="relative scroll-mt-4 border-t border-foreground bg-card"
+          >
+            <div className={cn(FRAME, "pb-8 pt-4")}>{list}</div>
+          </section>
+        </>
+      )}
+      {blindspots.length > 0 && (
+        <section
+          aria-labelledby="blindspots-title"
+          className="relative border-t border-foreground bg-background"
+        >
+          <div className={cn(FRAME, "grid gap-10 py-14 lg:grid-cols-[17rem_1fr] lg:gap-16")}>
+            <div>
+              <h2 id="blindspots-title" className="text-4xl font-semibold leading-none">
+                Blindspots
+              </h2>
+              <p className="mb-5 mt-4 text-muted-foreground">
+                One side covers these stories and the other barely touches them. Dashed facets mark
+                the quiet side.
+              </p>
+              <Link href="/blindspot" className="link">
+                All blindspots
               </Link>
-            </EmptyState>
-          )}
+            </div>
+            <BlindspotList stories={blindspots} />
+          </div>
         </section>
-        {blindspots.length > 0 && (
-          <aside aria-labelledby="blindspots-title">
-            <h2 id="blindspots-title" className="border-b-2 border-foreground pb-2 font-semibold">
-              Blindspots
-            </h2>
-            <ul className="divide-y">
-              {blindspots.map((s) => (
-                <li key={s.id} className="py-4">
-                  <p className="text-xs font-medium text-primary">
-                    {s.blindspotSide && blindspotText(s.blindspotSide)}
-                  </p>
-                  <Link
-                    href={`/story/${s.slug}`}
-                    className="mt-1 block font-display font-semibold leading-snug underline-offset-4 hover:underline"
-                  >
-                    {s.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/blindspot" className="link text-sm">
-              All blindspots
-            </Link>
-          </aside>
-        )}
-      </div>
-    </div>
+      )}
+      {rest.length > FIRST_ROWS && (
+        <section aria-label="More stories" className="relative border-t border-foreground bg-card">
+          <div className={cn(FRAME, "py-8")}>
+            <StoryList stories={rest.slice(FIRST_ROWS)} />
+          </div>
+        </section>
+      )}
+    </>
   );
 }

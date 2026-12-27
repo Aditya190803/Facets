@@ -138,7 +138,7 @@ export function renderDigest(body: DigestBody, site: string, unsubscribeUrl: str
     `Unsubscribe: ${unsubscribeUrl}`,
   ].join("\n");
 
-  const html = `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;color:#2b2320">
+  const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;color:#0f1319">
 <h1 style="font-size:22px">This week's blindspots</h1>
 <p>Stories one side of the press barely covered.</p>
 ${sections
@@ -147,12 +147,12 @@ ${sections
 ${s.stories
   .map(
     (x) =>
-      `<p style="margin:14px 0"><a href="${escapeHtml(link(x))}" style="color:#a94f2b;font-weight:bold">${escapeHtml(x.title)}</a><br><span style="font-size:13px;color:#6b5f59">${escapeHtml(x.reason ?? "")}</span></p>`,
+      `<p style="margin:14px 0"><a href="${escapeHtml(link(x))}" style="color:#0f1319;font-weight:bold">${escapeHtml(x.title)}</a><br><span style="font-size:13px;color:#515967">${escapeHtml(x.reason ?? "")}</span></p>`,
   )
   .join("\n")}`,
   )
   .join("\n")}
-<p style="font-size:12px;color:#6b5f59;margin-top:32px"><a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b5f59">Unsubscribe</a></p>
+<p style="font-size:12px;color:#515967;margin-top:32px"><a href="${escapeHtml(unsubscribeUrl)}" style="color:#515967">Unsubscribe</a></p>
 </div>`;
   return { text, html };
 }

@@ -21,7 +21,7 @@ export function HistoryList({ rows }: { rows: Row[] }) {
         <li key={r.id} className="py-4">
           <Link
             href={`/result/${r.slug}`}
-            className="font-display text-lg font-semibold leading-snug underline-offset-4 hover:underline"
+            className="text-lg font-semibold leading-snug underline-offset-4 hover:underline"
           >
             {r.claim}
           </Link>

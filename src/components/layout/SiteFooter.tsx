@@ -11,8 +11,8 @@ const LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="relative border-t">
+      <div className="mx-auto flex max-w-site flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-12">
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
             {LINKS.map((l) => (
