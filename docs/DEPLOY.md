@@ -31,11 +31,13 @@ run from any scheduler, such as cron.
 [`.github/workflows/jobs.yml`](../.github/workflows/jobs.yml) connects to the database directly, so
 no public address can start a job. All times are UTC.
 
-| Job          | When             | What it does                                                |
-| ------------ | ---------------- | ----------------------------------------------------------- |
-| `ingest`     | Every 30 minutes | Fetches feeds, groups stories, sends alerts, refreshes site |
-| `prune`      | Daily, 03:48     | Deletes expired stories and old usage counters              |
-| `newsletter` | Mondays, 08:18   | Emails the week's blindspots                                |
+| Job      | When             | What it does                                                |
+| -------- | ---------------- | ----------------------------------------------------------- |
+| `ingest` | Every 30 minutes | Fetches feeds, groups stories, sends alerts, refreshes site |
+| `prune`  | Daily, 03:48     | Deletes expired stories and old usage counters              |
+
+The weekly email is switched off. To use it, set the two `RESEND_` values from [ENV.md](ENV.md) and
+schedule `pnpm run job newsletter` once a week.
 
 Each job is safe to run twice or to overlap. GitHub can start scheduled runs late, and turns
 schedules off after 60 days without repository activity. It emails you first, and **Actions > Jobs**
@@ -59,7 +61,6 @@ keep working until the next month.
 
 - **Feeds:** `select outlet_id, last_error, fail_count from feeds where fail_count > 0` in Neon's SQL
   editor shows problems. A feed that keeps failing is retried less often, down to once a day.
-- **AI cost:** AI use is capped by `AI_DAILY_LIMIT_PER_USER` and `AI_DAILY_LIMIT_GLOBAL`. Exa is also
-  used to widen a few stories in each feed run; set `EXA_STORIES_PER_RUN` to 0 to turn that off.
+- **AI cost:** AI use is capped by `AI_DAILY_LIMIT_PER_USER` and `AI_DAILY_LIMIT_GLOBAL`.
 - **Feed terms:** some publishers, including NPR and The New York Times, allow their feeds for
   non-commercial use only. Check them before adding ads or charging.

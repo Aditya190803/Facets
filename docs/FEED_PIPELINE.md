@@ -13,10 +13,8 @@ The `ingest` job runs every 30 minutes. Run it by hand with `pnpm run job ingest
 4. **Roll up.** Each story stores its outlet count, bias spread, topics, countries and blindspot, so
    lists need no joins. It also stores its headline words, which step 3 looks up.
 5. **Merge.** Stories that turn out to be the same event are joined. Old links redirect.
-6. **Widen** (optional, needs `EXA_API_KEY`). Searches for more coverage of a few leading stories,
-   accepting only outlets in the catalogue.
-7. **Alert** readers who follow a topic the new headlines mention.
-8. **Refresh the site.** Tells it which cached lists and stories are out of date.
+6. **Alert** readers who follow a topic the new headlines mention.
+7. **Refresh the site.** Tells it which cached lists and stories are out of date.
 
 Overlapping runs are safe. A lease in the database lets one run at a time start, changes to stories
 take a lock, and articles are unique by link.

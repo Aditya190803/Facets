@@ -24,6 +24,12 @@ describe("parseVerdict", () => {
     expect(v.confidence).toBe(100);
   });
 
+  it("accepts sources listed as bare links", () => {
+    const sources = ["https://reuters.com/a", "https://made-up.example"];
+    const v = parseVerdict(reply({ ...base, veracity: "false", sources }), evidence);
+    expect(v).toMatchObject({ veracity: "false", sources: [{ url: "https://reuters.com/a" }] });
+  });
+
   it("downgrades a verdict that cites nothing", () => {
     const v = parseVerdict(reply({ ...base, veracity: "false" }), evidence);
     expect(v).toMatchObject({ veracity: "unverified", confidence: 0, sources: [] });

@@ -7,13 +7,12 @@ on:
     # Off the hour and half hour, when GitHub delays the most scheduled runs.
     - cron: "7,37 * * * *" # news
     - cron: "48 3 * * *" # prune
-    - cron: "18 8 * * 1" # newsletter
   workflow_dispatch:
     inputs:
       job:
         description: Job to run
         type: choice
-        options: [ingest, prune, newsletter, rebuild]
+        options: [ingest, prune, rebuild]
         default: ingest
 
 permissions:
@@ -23,7 +22,6 @@ env:
   JOB: >-
     ${{ inputs.job
     || (github.event.schedule == '48 3 * * *' && 'prune')
-    || (github.event.schedule == '18 8 * * 1' && 'newsletter')
     || 'ingest' }}
 
 jobs:
@@ -49,9 +47,5 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
-          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          RESEND_FROM: ${{ secrets.RESEND_FROM }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
-          EXA_STORIES_PER_RUN: ${{ vars.EXA_STORIES_PER_RUN }}
           STORY_RETENTION_DAYS: ${{ vars.STORY_RETENTION_DAYS }}

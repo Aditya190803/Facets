@@ -130,14 +130,19 @@ describe("AI features", () => {
     Object.fromEntries((await db.select().from(usage)).map((u) => [u.key, u.count]));
 
   it("checks a claim against evidence, and reuses the result", async () => {
-    vi.stubEnv("OPENCODE_API_KEY", "k");
-    vi.stubEnv("EXA_API_KEY", "k");
+    vi.stubEnv("NVIDIA_API_KEY", "k");
+    vi.stubEnv("FIRECRAWL_API_KEY", "k");
     const fetched = vi.fn(async (url: string) =>
-      url.includes("exa.ai")
-        ? Response.json({ results: [{ title: "Moon facts", url: "https://nasa.gov/moon" }] })
-        : chatReply(
-            '{"veracity":"false","confidence":95,"explanation":"NASA says rock.","sources":[{"url":"https://nasa.gov/moon"},{"url":"https://made-up.example"}]}',
-          ),
+      url.endsWith("/v2/search")
+        ? Response.json({
+            success: true,
+            data: [{ title: "Moon facts", url: "https://nasa.gov/moon" }],
+          })
+        : url.endsWith("/v2/scrape")
+          ? Response.json({ success: true, data: { markdown: "The Moon is rock." } })
+          : chatReply(
+              '{"veracity":"false","confidence":95,"explanation":"NASA says rock.","sources":[{"url":"https://nasa.gov/moon"},{"url":"https://made-up.example"}]}',
+            ),
     );
     vi.stubGlobal("fetch", fetched);
     const first = await actions.factCheckAction("The moon is made of cheese");
@@ -151,9 +156,51 @@ describe("AI features", () => {
     ]);
   });
 
+  it("uses Facets' own coverage when web search is down", async () => {
+    vi.stubEnv("NVIDIA_API_KEY", "k");
+    vi.stubEnv("FIRECRAWL_API_KEY", "k");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(globalThis, "setTimeout").mockImplementation(((run: () => void) => {
+      queueMicrotask(run);
+      return 0;
+    }) as unknown as typeof setTimeout);
+    const url = "https://bbc.com/deal";
+    await db.transaction((tx) =>
+      addArticles(
+        tx,
+        [{ outletId: "bbc-news", guid: "1", url, title: "Senate leaders reach a spending deal" }],
+        Date.now(),
+      ),
+    );
+    const search = vi.fn(async (target: string) =>
+      target.includes("/v2/")
+        ? new Response("blocked", { status: 502 })
+        : chatReply(
+            JSON.stringify({
+              veracity: "true",
+              confidence: 90,
+              explanation: "x",
+              sources: [{ url }],
+            }),
+          ),
+    );
+    vi.stubGlobal("fetch", search);
+    expect(await actions.factCheckAction("Senate leaders reach spending deal")).toMatchObject({
+      ok: true,
+    });
+    expect(await db.select().from(verifications)).toMatchObject([
+      { veracity: "true", sources: [{ url }] },
+    ]);
+    expect(await actions.factCheckAction("The moon is made of cheese")).toEqual({
+      ok: false,
+      error: "Web search is busy right now. Please try again in a minute.",
+    });
+    expect(await used()).toEqual({ "ai:ann": 1, "ai:*": 1 });
+  });
+
   it("gives the request back when the provider fails", async () => {
-    vi.stubEnv("OPENCODE_API_KEY", "k");
-    vi.stubEnv("EXA_API_KEY", "k");
+    vi.stubEnv("NVIDIA_API_KEY", "k");
+    vi.stubEnv("FIRECRAWL_API_KEY", "k");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.stubGlobal("fetch", async () => new Response("no", { status: 500 }));
     expect(await actions.factCheckAction("The moon is made of cheese")).toMatchObject({
@@ -163,7 +210,7 @@ describe("AI features", () => {
   });
 
   it("writes a story's framing summary once for everyone", async () => {
-    vi.stubEnv("OPENCODE_API_KEY", "k");
+    vi.stubEnv("NVIDIA_API_KEY", "k");
     const fetched = vi.fn(async () => chatReply("They differ."));
     vi.stubGlobal("fetch", fetched);
     await db.transaction((tx) =>

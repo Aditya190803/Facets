@@ -96,6 +96,33 @@ async function relatedStories(db: Db, storyId: number, title: string) {
   );
 }
 
+/** Articles from the stories that share most of a claim's distinctive words. */
+export async function coverageOf(db: Db, claim: string) {
+  const words = [...titleTokens(claim)].map((token) => ({ token, weight: tokenWeight(token) }));
+  if (!words.length) return [];
+  const enough = Math.max(1, words.reduce((sum, w) => sum + w.weight, 0) / 2);
+  return rawRows<{ url: string; title: string; text: string }>(
+    db,
+    sql`
+      with matched as (
+        select s.id, sum(w.weight) as score
+        from jsonb_to_recordset(${JSON.stringify(words)}::jsonb) as w (token text, weight float8)
+        join stories s on s.tokens @> array[w.token]
+        group by s.id
+        having sum(w.weight) >= ${enough}
+        order by score desc
+        limit 3
+      )
+      select a.url, o.name || ': ' || a.title as title, coalesce(a.summary, '') as text
+      from matched m
+      join articles a on a.story_id = m.id
+      join outlets o on o.id = a.outlet_id
+      order by m.score desc, a.published_at desc nulls last, a.id desc
+      limit 6
+    `,
+  );
+}
+
 async function findStory(db: Db, slug: string) {
   const columns = { ...cardColumns, comparison: stories.comparison };
   const [story] = await db.select(columns).from(stories).where(eq(stories.slug, slug));

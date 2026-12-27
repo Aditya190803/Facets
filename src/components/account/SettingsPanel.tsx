@@ -33,25 +33,19 @@ function Newsletter({ sub }: { sub: Subscription }) {
   const { busy, error, run } = useTask();
   return (
     <Section id="newsletter" title="Weekly blindspots email">
-      {!sub.available ? (
-        <p className="text-muted-foreground">Email is not set up on this server.</p>
-      ) : (
-        <>
-          <p className="text-muted-foreground">
-            {sub.enabled
-              ? `Sent to ${sub.email} once a week.`
-              : "The week's most lopsided stories, once a week."}
-          </p>
-          <Button
-            variant={sub.enabled ? "outline" : "default"}
-            disabled={busy}
-            onClick={() => run(() => unwrap(setSubscriptionAction(!sub.enabled)))}
-          >
-            {sub.enabled ? "Unsubscribe" : "Subscribe"}
-          </Button>
-          <ErrorText>{error}</ErrorText>
-        </>
-      )}
+      <p className="text-muted-foreground">
+        {sub.enabled
+          ? `Sent to ${sub.email} once a week.`
+          : "The week's most lopsided stories, once a week."}
+      </p>
+      <Button
+        variant={sub.enabled ? "outline" : "default"}
+        disabled={busy}
+        onClick={() => run(() => unwrap(setSubscriptionAction(!sub.enabled)))}
+      >
+        {sub.enabled ? "Unsubscribe" : "Subscribe"}
+      </Button>
+      <ErrorText>{error}</ErrorText>
     </Section>
   );
 }
@@ -194,7 +188,7 @@ export function SettingsPanel(props: {
 }) {
   return (
     <>
-      <Newsletter sub={props.subscription} />
+      {props.subscription.available && <Newsletter sub={props.subscription} />}
       <Disputes outlets={props.outlets} mine={props.disputes} />
       <DeleteData />
     </>

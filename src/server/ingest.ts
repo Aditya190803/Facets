@@ -1,16 +1,11 @@
 import { createHash } from "node:crypto";
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
-import { intEnv } from "../core/env";
-import { parseFeed, SUMMARY_MAX, type FeedItem } from "../core/feedParse";
-import { cleanHeadline, isLikelyNewsHeadline } from "../core/headline";
-import { OUTLET_SEED } from "../core/outletCatalogue";
-import { outletForHost } from "../core/outletFromUrl";
-import { canonicalArticleUrl, storable, toPlainText, truncate } from "../core/text";
-import { DAY_MS, HOUR_MS } from "../core/time";
+import { eq } from "drizzle-orm";
+import { parseFeed, type FeedItem } from "../core/feedParse";
+import { storable } from "../core/text";
+import { HOUR_MS } from "../core/time";
 import type { Db } from "../db/client";
-import { feeds, stories } from "../db/schema";
+import { feeds } from "../db/schema";
 import { matchTopics } from "./alerts";
-import { exaKey, exaSearch } from "./exa";
 import { addArticles, mergeDuplicates, type NewArticle } from "./grouping";
 import { changedSlugs } from "./stories";
 
@@ -153,74 +148,12 @@ async function pollFeeds(db: Db) {
   return { feeds: due.length, failed, inserted };
 }
 
-/** Popular recent stories that have not been widened by search yet. */
-async function storiesToEnrich(db: Db, limit: number) {
-  return db
-    .select({ id: stories.id, title: stories.title, sources: stories.sources })
-    .from(stories)
-    .where(
-      and(
-        isNull(stories.enrichedAt),
-        gte(stories.outletCount, 3),
-        gte(stories.lastUpdatedAt, Date.now() - 2 * HOUR_MS),
-      ),
-    )
-    .orderBy(desc(stories.outletCount))
-    .limit(limit);
-}
-
-/**
- * Optional: one Exa search per popular story to find coverage our feeds missed.
- * Paid API, so it runs once per story and is capped by EXA_STORIES_PER_RUN.
- */
-async function enrichStories(db: Db) {
-  const limit = intEnv("EXA_STORIES_PER_RUN", 2);
-  if (!exaKey() || limit === 0) return { stories: 0, inserted: 0 };
-  const picked = await storiesToEnrich(db, limit);
-  let inserted = 0;
-
-  for (const story of picked) {
-    // Marked first: a crash must not pay for the same search again.
-    await db.update(stories).set({ enrichedAt: Date.now() }).where(eq(stories.id, story.id));
-    try {
-      const have = new Set(story.sources.map((s) => s.outletId));
-      const hits = await exaSearch(story.title, {
-        numResults: 20,
-        includeDomains: OUTLET_SEED.filter((o) => !have.has(o.id)).map((o) => o.domain),
-        startPublishedDate: new Date(Date.now() - 2 * DAY_MS).toISOString(),
-      });
-      const byOutlet = new Map<string, NewArticle>();
-      for (const hit of hits) {
-        const url = canonicalArticleUrl(hit.url);
-        const outlet = url && outletForHost(url);
-        const title = cleanHeadline(hit.title ?? "");
-        if (!url || !outlet || have.has(outlet.id) || byOutlet.has(outlet.id)) continue;
-        if (!isLikelyNewsHeadline(title)) continue;
-        const published = Date.parse(hit.publishedDate ?? "");
-        byOutlet.set(outlet.id, {
-          outletId: outlet.id,
-          guid: `exa:${hash(url, 24)}`,
-          url,
-          title: truncate(title, 300),
-          summary: hit.text ? truncate(toPlainText(hit.text), SUMMARY_MAX) : undefined,
-          publishedAt: Number.isNaN(published) ? undefined : Math.min(published, Date.now()),
-        });
-      }
-      inserted += await db.transaction((tx) => addArticles(tx, [...byOutlet.values()], Date.now()));
-    } catch (e) {
-      console.warn(`enrich failed for story ${story.id}: ${errorText(e)}`);
-    }
-  }
-  return { stories: picked.length, inserted };
-}
-
 /** Fetches every due feed and updates the stories. Safe to repeat: nothing is stored twice. */
 export async function ingest(db: Db) {
   const startedAt = Date.now();
   const rss = await pollFeeds(db);
-  const exa = await enrichStories(db);
   const { merged, slugs } = await mergeDuplicates(db);
   const alerts = await matchTopics(db, startedAt - ALERT_WINDOW_MS);
   const changed = [...new Set([...slugs, ...(await changedSlugs(db, startedAt))])];
-  return { rss, exa, merged, alerts, changed };
+  return { rss, merged, alerts, changed };
 }

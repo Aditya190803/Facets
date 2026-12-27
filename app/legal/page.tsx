@@ -32,9 +32,8 @@ export default function LegalPage() {
         <ul>
           <li>your name, email address and sign-in details, held by our sign-in provider;</li>
           <li>the outlets and topics you follow, and your alerts;</li>
-          <li>your fact-checks and rating suggestions;</li>
-          <li>how many AI requests you made each day, deleted after a short time; and</li>
-          <li>your email address for the weekly newsletter, if you subscribe.</li>
+          <li>your fact-checks and rating suggestions; and</li>
+          <li>how many AI requests you made each day, deleted after a short time.</li>
         </ul>
         <h3>Who processes it</h3>
         <ul>
@@ -42,11 +41,10 @@ export default function LegalPage() {
           <li>Neon runs our database.</li>
           <li>Vercel hosts the website.</li>
           <li>
-            Exa and OpenCode Zen receive the text you submit for a fact-check, without your name or
-            account. The AI provider may keep that text and use it to improve its models, so leave
-            out personal details.
+            NVIDIA and our web search service receive the text you submit for a fact-check, without
+            your name or account. The AI provider may keep that text and use it to improve its
+            models, so leave out personal details.
           </li>
-          <li>Resend delivers the newsletter.</li>
         </ul>
         <h3>Shared fact-checks</h3>
         <p>

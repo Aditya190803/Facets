@@ -1,6 +1,6 @@
 /**
  * Scheduled jobs and maintenance commands. Run with `pnpm run job <command>`.
- * GitHub Actions runs `ingest`, `prune` and `newsletter`; see .github/workflows/jobs.yml.
+ * GitHub Actions runs `ingest` and `prune`; see .github/workflows/jobs.yml.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { migrate } from "drizzle-orm/node-postgres/migrator";

@@ -126,7 +126,6 @@ const storyColumns = {
   tokens: stories.tokens,
   comparison: stories.comparison,
   comparisonOutlets: stories.comparisonOutlets,
-  enrichedAt: stories.enrichedAt,
 } satisfies Record<keyof StoryRow, unknown>;
 
 /**
@@ -302,7 +301,6 @@ export async function addArticles(tx: Db, incoming: NewArticle[], now: number): 
           articleCount: 1,
           comparison: null,
           comparisonOutlets: null,
-          enrichedAt: null,
           ...rollup([source]),
         },
         tokens: new Set(),

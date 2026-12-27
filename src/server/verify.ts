@@ -3,10 +3,11 @@ import { safeHttpUrl, storable, toPlainText, truncate } from "../core/text";
 import { UserError } from "../core/userError";
 import { parseVerdict, type Evidence } from "../core/verdict";
 import type { Db } from "../db/client";
-import { exaKey, exaReadPage, exaSearch } from "./exa";
 import { chat, llmConfigured } from "./llm";
+import { coverageOf } from "./stories";
 import { releaseAiCall, reserveAiCall } from "./usage";
 import { recentVerification, saveVerification } from "./verifications";
+import { readPage, searchWeb, webConfigured } from "./web";
 
 const MAX_INPUT = 5000;
 const SYSTEM = `You are a careful fact-checker. Judge the claim using only the numbered evidence.
@@ -27,7 +28,7 @@ function headlineFromUrl(url: string): string {
 async function resolveClaim(input: string): Promise<{ claim: string; body: string; url?: string }> {
   const url = /^\S+$/.test(input) ? safeHttpUrl(input) : null;
   if (!url) return { claim: truncate(input, 300), body: input };
-  const page = await exaReadPage(url).catch((e) => {
+  const page = await readPage(url).catch((e) => {
     console.warn("page read failed", e);
     return null;
   });
@@ -38,28 +39,29 @@ async function resolveClaim(input: string): Promise<{ claim: string; body: strin
   return { claim, body: `${claim}\n\n${truncate(toPlainText(page?.text ?? ""), 4000)}`, url };
 }
 
-async function gatherEvidence(claim: string, ownUrl?: string): Promise<Evidence[]> {
-  const results = await Promise.allSettled([
-    exaSearch(claim, { numResults: 8 }),
-    exaSearch(`fact check: ${claim}`, { numResults: 5 }),
+/** Web results, plus matching articles Facets already has, which also cover for a failed search. */
+async function gatherEvidence(db: Db, claim: string, ownUrl?: string): Promise<Evidence[]> {
+  const [web, own] = await Promise.all([
+    searchWeb(claim, 8).catch((e) => {
+      console.warn("evidence search failed", e);
+      return null;
+    }),
+    coverageOf(db, claim),
   ]);
-  const byUrl = new Map<string, Evidence>();
-  for (const r of results) {
-    if (r.status === "rejected") {
-      console.warn("evidence search failed", r.reason);
-      continue;
-    }
-    for (const hit of r.value) {
-      const url = safeHttpUrl(hit.url);
-      if (!url || url === ownUrl || byUrl.has(url)) continue;
-      byUrl.set(url, {
-        title: truncate(toPlainText(hit.title ?? "") || new URL(url).hostname, 200),
-        url,
-        snippet: truncate(toPlainText(hit.text ?? ""), 500),
-      });
-    }
+  if (!web && !own.length) {
+    throw new UserError("Web search is busy right now. Please try again in a minute.");
   }
-  return [...byUrl.values()].slice(0, 12);
+  const byUrl = new Map<string, Evidence>();
+  for (const page of [...(web ?? []), ...own]) {
+    const url = safeHttpUrl(page.url);
+    if (!url || url === ownUrl || byUrl.has(url)) continue;
+    byUrl.set(url, {
+      title: truncate(toPlainText(page.title) || new URL(url).hostname, 200),
+      url,
+      snippet: truncate(toPlainText(page.text), 1000),
+    });
+  }
+  return [...byUrl.values()].slice(0, 14);
 }
 
 /** Checks a claim or article link against web evidence. Returns the result page's slug. */
@@ -69,7 +71,7 @@ export async function factCheck(db: Db, userId: string, input: string): Promise<
   if (content.length > MAX_INPUT) {
     throw new UserError(`Please keep it under ${MAX_INPUT.toLocaleString("en")} characters.`);
   }
-  if (!llmConfigured() || !exaKey()) {
+  if (!llmConfigured() || !webConfigured()) {
     throw new UserError("Fact-checking is not configured on this server.");
   }
 
@@ -80,13 +82,13 @@ export async function factCheck(db: Db, userId: string, input: string): Promise<
   const day = await reserveAiCall(db, userId);
   try {
     const { claim, body, url } = await resolveClaim(content);
-    const evidence = await gatherEvidence(claim, url);
+    const evidence = await gatherEvidence(db, claim, url);
     if (!evidence.length) {
       throw new UserError("We found no coverage of that claim. Try rewording it.");
     }
     const reply = await chat(
       SYSTEM,
-      `CLAIM:\n${JSON.stringify(body)}\n\nEVIDENCE:\n${JSON.stringify(evidence, null, 1)}\n\nReturn {"veracity": "true" | "false" | "partially-true" | "unverified", "confidence": 0-100, "explanation": "2-4 sentences citing outlets by name", "correctedInfo": "the accurate version, only if the claim is wrong", "sources": [{"url": "exact evidence url you relied on"}]}`,
+      `CLAIM:\n${JSON.stringify(body)}\n\nEVIDENCE:\n${JSON.stringify(evidence, null, 1)}\n\nReturn {"veracity": "true" | "false" | "partially-true" | "unverified", "confidence": 0-100, "explanation": "2-4 sentences citing outlets by name", "correctedInfo": "the accurate version, only if the claim is wrong, using only facts stated in the evidence", "sources": [{"url": "exact evidence url you relied on"}]}`,
     );
     const verdict = parseVerdict(reply, evidence);
     const slug = randomBytes(12).toString("base64url");

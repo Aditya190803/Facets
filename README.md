@@ -43,7 +43,7 @@ Then follow [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md). To host your own copy, see
 | Backend  | [src/server](src/server) for data and jobs, [src/core](src/core) for grouping and ratings |
 | Schedule | GitHub Actions: [jobs.yml](.github/workflows/jobs.yml)                                    |
 | Accounts | Clerk                                                                                     |
-| AI       | OpenCode Zen through any OpenAI-compatible endpoint, with Exa for web search              |
+| AI       | NVIDIA's API or any OpenAI-compatible one, with Firecrawl for web search                  |
 
 - [How stories are made](docs/FEED_PIPELINE.md)
 - [Environment variables](docs/ENV.md)

@@ -31,7 +31,8 @@ export function parseVerdict(raw: string, evidence: Evidence[]): Verdict {
   const byUrl = new Map(evidence.map((e) => [safeHttpUrl(e.url), e]));
   const cited = new Map<string, { name: string; url: string }>();
   for (const s of Array.isArray(data.sources) ? data.sources : []) {
-    const url = safeHttpUrl((s as { url?: unknown } | null)?.url);
+    // Models sometimes list bare links instead of the objects asked for.
+    const url = safeHttpUrl(typeof s === "string" ? s : (s as { url?: unknown } | null)?.url);
     const match = url && byUrl.get(url);
     if (match) cited.set(url, { name: match.title, url });
   }

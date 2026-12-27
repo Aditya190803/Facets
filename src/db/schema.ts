@@ -96,8 +96,6 @@ export const stories = pgTable(
     comparison: text(),
     /** Outlet count when the comparison was written; it is redone once coverage grows. */
     comparisonOutlets: integer(),
-    /** When Exa was last asked for more coverage. */
-    enrichedAt: time(),
   },
   (t) => [
     index().on(t.lastUpdatedAt),
