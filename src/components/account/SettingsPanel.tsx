@@ -1,15 +1,22 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
 import { ErrorText } from "@/components/ErrorText";
-import { Loading } from "@/components/account/Following";
 import { Button } from "@/components/ui/button";
+import { unwrap } from "@/lib/actionResult";
+import { deleteMyDataAction, setSubscriptionAction, submitDisputeAction } from "@/lib/actions";
 import { BIAS_ORDER, biasLabel } from "@/lib/bias";
 import { clearReadingLog } from "@/lib/readingLog";
 import { useTask } from "@/lib/useTask";
 import type { Outlet } from "@/lib/types";
+
+export type Subscription = { enabled: boolean; email: string | null; available: boolean };
+export type Dispute = {
+  id: number;
+  outletName: string;
+  proposedBias: string | null;
+  status: string;
+};
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -22,15 +29,11 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-function Newsletter() {
-  const sub = useQuery(api.newsletter.mySubscription);
-  const setSubscription = useMutation(api.newsletter.setSubscription);
+function Newsletter({ sub }: { sub: Subscription }) {
   const { busy, error, run } = useTask();
   return (
     <Section id="newsletter" title="Weekly blindspots email">
-      {!sub ? (
-        <Loading />
-      ) : !sub.available ? (
+      {!sub.available ? (
         <p className="text-muted-foreground">Email is not set up on this server.</p>
       ) : (
         <>
@@ -42,7 +45,7 @@ function Newsletter() {
           <Button
             variant={sub.enabled ? "outline" : "default"}
             disabled={busy}
-            onClick={() => run(() => setSubscription({ enabled: !sub.enabled }))}
+            onClick={() => run(() => unwrap(setSubscriptionAction(!sub.enabled)))}
           >
             {sub.enabled ? "Unsubscribe" : "Subscribe"}
           </Button>
@@ -53,9 +56,7 @@ function Newsletter() {
   );
 }
 
-function Dispute({ outlets }: { outlets: Outlet[] }) {
-  const mine = useQuery(api.disputes.listMine);
-  const submit = useMutation(api.disputes.submit);
+function Disputes({ outlets, mine }: { outlets: Outlet[]; mine: Dispute[] }) {
   const { busy, error, run } = useTask();
   const [sent, setSent] = useState(false);
 
@@ -66,11 +67,13 @@ function Dispute({ outlets }: { outlets: Outlet[] }) {
     const text = (name: string) => String(data.get(name) ?? "");
     setSent(false);
     const ok = await run(async () => {
-      await submit({
-        outletDomain: text("outlet"),
-        proposedBias: text("bias") || undefined,
-        note: text("note"),
-      });
+      await unwrap(
+        submitDisputeAction({
+          outletDomain: text("outlet"),
+          proposedBias: text("bias") || undefined,
+          note: text("note"),
+        }),
+      );
       return true;
     });
     if (ok) {
@@ -79,7 +82,6 @@ function Dispute({ outlets }: { outlets: Outlet[] }) {
     }
   }
 
-  const nameOf = (domain: string) => outlets.find((o) => o.domain === domain)?.name ?? domain;
   return (
     <Section id="dispute" title="Challenge a rating">
       <p className="text-muted-foreground">
@@ -131,12 +133,12 @@ function Dispute({ outlets }: { outlets: Outlet[] }) {
           {sent && "Sent. Thank you."}
         </p>
       </form>
-      {mine && mine.length > 0 && (
+      {mine.length > 0 && (
         <ul className="divide-y border-y text-sm">
           {mine.map((d) => (
             <li key={d.id} className="flex justify-between gap-4 py-2">
               <span>
-                {nameOf(d.outletDomain)}
+                {d.outletName}
                 {d.proposedBias && `: ${biasLabel(d.proposedBias).toLowerCase()}`}
               </span>
               <span className="text-muted-foreground">
@@ -151,7 +153,6 @@ function Dispute({ outlets }: { outlets: Outlet[] }) {
 }
 
 function DeleteData() {
-  const deleteBatch = useMutation(api.account.deleteMyData);
   const { busy, error, run } = useTask();
   const [done, setDone] = useState(false);
   return (
@@ -167,7 +168,7 @@ function DeleteData() {
         onClick={async () => {
           if (!confirm("Delete everything Facets stores about you? This cannot be undone.")) return;
           const ok = await run(async () => {
-            while (!(await deleteBatch()).done);
+            await unwrap(deleteMyDataAction());
             return true;
           });
           if (ok) {
@@ -186,13 +187,15 @@ function DeleteData() {
   );
 }
 
-export function SettingsPanel({ outlets }: { outlets: Outlet[] }) {
-  const { isAuthenticated } = useConvexAuth();
-  if (!isAuthenticated) return <Loading />;
+export function SettingsPanel(props: {
+  outlets: Outlet[];
+  subscription: Subscription;
+  disputes: Dispute[];
+}) {
   return (
     <>
-      <Newsletter />
-      <Dispute outlets={outlets} />
+      <Newsletter sub={props.subscription} />
+      <Disputes outlets={props.outlets} mine={props.disputes} />
       <DeleteData />
     </>
   );

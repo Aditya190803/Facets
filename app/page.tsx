@@ -5,7 +5,7 @@ import { FeedControls } from "@/components/story/FeedControls";
 import { blindspotText, LeadStory, StoryList } from "@/components/story/StoryList";
 import { plural } from "@/lib/format";
 import { getBlindspots, getOutlets, getStories, searchStories } from "@/lib/stories";
-import { TOPICS } from "../convex/lib/topics";
+import { TOPICS } from "@/core/topics";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

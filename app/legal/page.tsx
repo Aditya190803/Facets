@@ -39,7 +39,7 @@ export default function LegalPage() {
         <h3>Who processes it</h3>
         <ul>
           <li>Clerk handles accounts and sign-in, and sets the cookies that keep you signed in.</li>
-          <li>Convex runs our database.</li>
+          <li>Neon runs our database.</li>
           <li>Vercel hosts the website.</li>
           <li>
             Exa and OpenCode Zen receive the text you submit for a fact-check, without your name or

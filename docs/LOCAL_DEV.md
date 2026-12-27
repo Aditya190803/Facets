@@ -9,27 +9,24 @@
    cp .env.example .env.local
    ```
 
-2. Start the backend. The first run asks you to create a Convex project and writes
-   `NEXT_PUBLIC_CONVEX_URL` to `.env.local`. Leave it running.
+2. Start Postgres. With Docker:
 
    ```bash
-   pnpm run convex:dev
+   docker run -d --name facets-db -p 5432:5432 \
+     -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=facets postgres:18-alpine
    ```
 
-   It reports that `CLERK_JWT_ISSUER_DOMAIN` is missing until step 4.
+   Or create a free [Neon](https://neon.com) database and put its connection string in
+   `DATABASE_URL`.
 
-3. In Clerk, create an application and turn on **Integrations > Convex**. Copy the publishable and
-   secret keys to `.env.local`.
+3. In Clerk, create an application. Copy the publishable and secret keys to `.env.local`.
 
-4. Connect Convex to Clerk, then load the outlets and the first stories.
+4. Create the tables, then load the outlets and the first stories. This takes about a minute.
 
    ```bash
-   pnpm run convex:clerk-auth
-   npx convex run seed:seedOutlets
-   npx convex run ingest:run
+   pnpm run job migrate
+   pnpm run job ingest
    ```
-
-   The first load takes about a minute. After that, feeds refresh every 30 minutes.
 
 5. Start the web app at <http://localhost:3000>.
 
@@ -37,29 +34,46 @@
    pnpm run dev
    ```
 
-For AI features or email, add their keys to `.env.local` and run `pnpm run convex:env-push`.
+Nothing fetches news on a schedule locally; run `ingest` again when you want more. If you set
+`REVALIDATE_SECRET`, new stories show up at once. Otherwise pages can be up to an hour behind.
 
 ## Everyday commands
 
-| Command                                     | What it does                                               |
-| ------------------------------------------- | ---------------------------------------------------------- |
-| `vp check --fix`                            | Format and lint                                            |
-| `pnpm run typecheck`                        | Check types in the web app and backend                     |
-| `pnpm run test:run`                         | Run all tests                                              |
-| `pnpm run build`                            | Production build                                           |
-| `node scripts/clustering/run.mjs report`    | Show how real headlines group (run it with `fetch` first)  |
-| `npx convex run maintenance:rebuildStories` | Recompute stories after changing ratings or grouping rules |
+| Command                                       | What it does                                               |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| `vp check --fix`                              | Format and lint                                            |
+| `pnpm run typecheck`                          | Check types                                                |
+| `pnpm run test:run`                           | Run all tests                                              |
+| `pnpm run build`                              | Production build                                           |
+| `pnpm run job`                                | List the jobs and maintenance commands                     |
+| `pnpm run job rebuild`                        | Recompute stories after changing ratings or grouping rules |
+| `npx tsx scripts/clustering/corpus.ts report` | Show how real headlines group (run it with `fetch` first)  |
 
 `vp` comes from [Vite+](https://viteplus.dev). Without it installed, use `pnpm exec vp`.
 
+Tests use an in-memory Postgres, which has a single connection. The tests for simultaneous requests
+need a real server and are skipped without one. CI runs them, and so can you:
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm run test:run
+```
+
+They create and drop their own databases. Do not point them at a server that matters.
+
+## Changing the database
+
+Edit `src/db/schema.ts`, run `pnpm run db:generate --name what_changed`, and commit the new file in
+`drizzle/`. Then run `pnpm run job migrate`. Production applies it on the next deploy, while the old
+site is still running, so a migration must not break the version before it.
+
 ## Working on ratings and feeds
 
-Edit `convex/seedData.ts`, then run `seed:seedOutlets` and `maintenance:rebuildStories`. Ratings
-changed through an accepted suggestion are kept when you seed again.
+Edit `src/core/outletCatalogue.ts`, then run the `migrate` and `rebuild` jobs. Ratings changed through
+an accepted suggestion are kept.
 
 Readers' rating suggestions:
 
 ```bash
-npx convex run disputes:listOpen
-npx convex run disputes:resolve '{"id":"<id>","accept":true}'
+pnpm run job disputes
+pnpm run job resolve 12 yes
 ```

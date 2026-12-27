@@ -10,9 +10,12 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "convex",
-          environment: "edge-runtime",
-          include: ["convex/**/*.test.ts"],
+          name: "server",
+          environment: "node",
+          include: ["src/{core,db,server}/**/*.test.ts", "src/lib/actions.test.ts"],
+          // Loading Postgres into memory takes a few seconds on a busy machine.
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
         },
       },
       {
@@ -21,14 +24,15 @@ export default defineConfig({
           name: "web",
           environment: "jsdom",
           setupFiles: ["./src/test/setup.ts"],
-          include: ["src/**/*.test.{ts,tsx}"],
+          include: ["src/{components,lib}/**/*.test.{ts,tsx}"],
+          exclude: ["src/lib/actions.test.ts"],
         },
       },
     ],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
-      include: ["src/**/*.{ts,tsx}", "convex/lib/**/*.ts"],
+      include: ["src/**/*.{ts,tsx}"],
       exclude: ["**/*.test.{ts,tsx}", "src/test/**"],
     },
   },

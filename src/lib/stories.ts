@@ -1,63 +1,65 @@
 import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { ConvexHttpClient } from "convex/browser";
-import { api } from "../../convex/_generated/api";
-import { selectStories, type FeedFilters } from "../../convex/lib/feed";
+import { selectStories, type FeedFilters } from "@/core/feed";
+import { getDb } from "@/db/client";
+import { MAX_SLUG, TAGS } from "@/lib/tags";
+import { findOutletByDomain, listOutlets } from "@/server/outlets";
+import * as stories from "@/server/stories";
 
-/** Feeds are polled every 30 minutes, so a shared cache absorbs nearly all traffic. */
-const REVALIDATE_SECONDS = 600;
+/**
+ * Neon's free plan cannot keep the database awake all month, so pages must not query it on
+ * every visit. A feed run marks what it changed as stale through /api/revalidate. These
+ * times only matter when that call fails.
+ */
+const HOUR = 3600;
+const LIST = { revalidate: HOUR, tags: [TAGS.all, TAGS.feed] };
+const STORY_SECONDS = 6 * HOUR;
 
-function client() {
-  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
-  if (!url) throw new Error("NEXT_PUBLIC_CONVEX_URL is not set. See docs/LOCAL_DEV.md.");
-  return new ConvexHttpClient(url);
-}
-
-/** One cached copy of the feed serves every combination of filters. */
-const getFeed = unstable_cache(() => client().query(api.stories.feed, {}), ["stories.feed"], {
-  revalidate: REVALIDATE_SECONDS,
-});
+/** One cached copy of the feed serves every combination of filters, and every reader. */
+export const getFeed = unstable_cache(() => stories.feedStories(getDb()), ["feed"], LIST);
 
 export const getStories = async (filters: FeedFilters, limit: number) =>
-  selectStories(await getFeed(), filters, limit);
+  selectStories(
+    (await getFeed()).map((s) => s.card),
+    filters,
+    limit,
+  );
 
 export const getBlindspots = unstable_cache(
   (side: "left" | "right" | undefined, limit: number) =>
-    client().query(api.stories.blindspots, { side, limit }),
-  ["stories.blindspots"],
-  { revalidate: REVALIDATE_SECONDS },
+    stories.blindspotStories(getDb(), side, limit),
+  ["blindspots"],
+  LIST,
 );
 
 export const searchStories = unstable_cache(
-  (q: string) => client().query(api.stories.search, { q }),
-  ["stories.search"],
-  { revalidate: REVALIDATE_SECONDS },
+  (q: string) => stories.searchStories(getDb(), q),
+  ["search"],
+  LIST,
 );
 
 /** React's cache() lets the page and its metadata share one lookup. */
-export const getStory = cache(
-  unstable_cache(
-    (slug: string) => client().query(api.stories.getBySlug, { slug }),
-    ["stories.getBySlug"],
-    { revalidate: REVALIDATE_SECONDS },
-  ),
-);
+export const getStory = cache(async (slug: string) => {
+  if (slug.length > MAX_SLUG) return null;
+  return unstable_cache(() => stories.storyBySlug(getDb(), slug), ["story", slug], {
+    revalidate: STORY_SECONDS,
+    tags: [TAGS.all, TAGS.story(slug)],
+  })();
+});
 
 export const getSitemapStories = unstable_cache(
-  () => client().query(api.stories.sitemap, {}),
-  ["stories.sitemap"],
-  { revalidate: 21600 },
+  () => stories.sitemapStories(getDb()),
+  ["sitemap"],
+  { revalidate: 6 * HOUR, tags: [TAGS.all] },
 );
 
-export const getOutlets = unstable_cache(
-  () => client().query(api.outlets.list, {}),
-  ["outlets.list"],
-  { revalidate: 3600 },
-);
+const OUTLETS = { revalidate: 24 * HOUR, tags: [TAGS.all] };
+
+export const getOutlets = unstable_cache(() => listOutlets(getDb()), ["outlets"], OUTLETS);
 
 export const getOutletByDomain = unstable_cache(
-  (domain: string) => client().query(api.outlets.byDomain, { domain }),
-  ["outlets.byDomain"],
-  { revalidate: 3600 },
+  (domain: string) => findOutletByDomain(getDb(), domain),
+  ["outlet"],
+  OUTLETS,
 );

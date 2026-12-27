@@ -1,21 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { useConvexAuth, useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
 import { FollowButton } from "@/components/account/FollowButton";
 import { BiasDot } from "@/components/story/BiasBar";
 import { BIAS_ORDER, biasLabel, countryLabel, factualityLabel, ownershipLabel } from "@/lib/bias";
+import { unwrap } from "@/lib/actionResult";
+import { setFollowingAction } from "@/lib/actions";
 import { plural } from "@/lib/format";
 import type { Outlet } from "@/lib/types";
 
-export function OutletDirectory({ outlets }: { outlets: Outlet[] }) {
+/** `followedIds` is empty for signed-out readers. */
+export function OutletDirectory({
+  outlets,
+  followedIds,
+}: {
+  outlets: Outlet[];
+  followedIds: string[];
+}) {
   const [q, setQ] = useState("");
   const [bias, setBias] = useState("");
   const [country, setCountry] = useState("");
-  const { isAuthenticated } = useConvexAuth();
-  const mine = useQuery(api.follows.mine, isAuthenticated ? {} : "skip");
-  const followed = new Set(mine?.outletIds);
+  const [followed, setFollowed] = useState(() => new Set(followedIds));
+
+  async function follow(id: string, following: boolean) {
+    const show = (on: boolean) =>
+      setFollowed((now) => new Set(on ? [...now, id] : [...now].filter((x) => x !== id)));
+    show(following);
+    try {
+      await unwrap(setFollowingAction(id, following));
+    } catch (e) {
+      show(!following);
+      throw e;
+    }
+  }
 
   const countries = [...new Set(outlets.flatMap((o) => (o.country ? [o.country] : [])))].sort();
   const needle = q.trim().toLowerCase();
@@ -89,7 +106,11 @@ export function OutletDirectory({ outlets }: { outlets: Outlet[] }) {
                 <span>{countryLabel(o.country)}</span>
               </p>
             </div>
-            <FollowButton outletId={o.id} name={o.name} following={followed.has(o.id)} />
+            <FollowButton
+              name={o.name}
+              following={followed.has(o.id)}
+              onChange={(next) => follow(o.id, next)}
+            />
           </li>
         ))}
       </ul>

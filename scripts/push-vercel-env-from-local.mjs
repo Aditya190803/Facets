@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-/** Push LOCAL → Next.js vars from .env.local to Vercel (see docs/ENV.md). */
+/**
+ * Push shared settings from .env.local to Vercel (see docs/ENV.md). Set DATABASE_URL and the
+ * other server secrets in Vercel by hand, so production never gets a development database.
+ */
 import { readFileSync, existsSync } from "fs";
 import { spawnSync } from "child_process";
 import { resolve } from "path";
@@ -7,7 +10,6 @@ import { resolve } from "path";
 const KEYS = [
   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
   "CLERK_SECRET_KEY",
-  "NEXT_PUBLIC_CONVEX_URL",
   "NEXT_PUBLIC_SITE_URL",
   "NEXT_PUBLIC_CONTACT_EMAIL",
 ];
@@ -17,7 +19,6 @@ const LEGACY_KEYS = [
   "NEXT_PUBLIC_EXA_API_KEY",
   "NEXT_PUBLIC_TAVILY_API_KEY",
   "RAZORPAY_WEBHOOK_SECRET",
-  "CONVEX_WEBHOOK_SHARED_SECRET",
   "VITE_TAVILY_API_KEY",
   "VITE_GEMINI_MODEL",
   "VITE_OPENROUTER_API_KEY",

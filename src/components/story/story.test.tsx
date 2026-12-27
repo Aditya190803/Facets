@@ -9,13 +9,13 @@ import { readingLog } from "@/lib/readingLog";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-const article = (id: string, name: string, biasLabel: string): CoverageArticle => ({
+const article = (id: number, name: string, biasLabel: string): CoverageArticle => ({
   id,
   title: `Headline from ${name}`,
   summary: null,
-  url: `https://example.com/${id}`,
+  url: `https://example.com/${name}`,
   when: "1 hr. ago",
-  outlet: { id, name, biasLabel, factuality: "high" },
+  outlet: { id: name.toLowerCase(), name, biasLabel, factuality: "high" },
 });
 
 describe("BiasBar", () => {
@@ -32,7 +32,7 @@ describe("BiasBar", () => {
 });
 
 describe("CoverageList", () => {
-  const articles = [article("a", "Alpha", "left"), article("b", "Beta", "center-right")];
+  const articles = [article(1, "Alpha", "left"), article(2, "Beta", "center-right")];
 
   it("filters by side, and explains an empty side", () => {
     render(<CoverageList articles={articles} />);
@@ -46,7 +46,7 @@ describe("CoverageList", () => {
   it("notes opened articles in this browser", () => {
     render(<CoverageList articles={articles} />);
     fireEvent.click(screen.getByRole("link", { name: /Headline from Alpha/ }));
-    expect(readingLog()).toMatchObject([{ outletId: "a", bias: "left" }]);
+    expect(readingLog()).toMatchObject([{ outletId: "alpha", bias: "left" }]);
   });
 });
 

@@ -26,14 +26,25 @@ jobs:
             run: pnpm run typecheck
           - name: tests
             run: pnpm run test:run
+            postgres: postgres:18-alpine
+          - name: migrations match the schema
+            run: pnpm run db:generate && git add -N drizzle && git diff --exit-code drizzle
           - name: build
             run: pnpm run build
     name: ${{ matrix.name }}
+    services:
+      postgres:
+        # Empty for the other checks, which skips the service.
+        image: ${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
     env:
-      # Placeholders: a build only needs these to be well formed.
+      # Placeholders: a build only needs these to be well formed, and needs no database.
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
       CLERK_SECRET_KEY: sk_test_placeholder
-      NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
+      TEST_DATABASE_URL: ${{ matrix.postgres && 'postgres://postgres:postgres@localhost:5432/postgres' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

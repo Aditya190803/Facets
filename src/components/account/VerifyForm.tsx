@@ -3,26 +3,30 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAction, useConvexAuth, useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
 import { ErrorText } from "@/components/ErrorText";
 import { Button } from "@/components/ui/button";
+import { unwrap } from "@/lib/actionResult";
+import { factCheckAction } from "@/lib/actions";
 import { useTask } from "@/lib/useTask";
 
 const MAX = 5000;
 
-export function VerifyForm({ initial }: { initial: string }) {
+/** `usage` is null for signed-out readers. */
+export function VerifyForm({
+  initial,
+  usage,
+}: {
+  initial: string;
+  usage: { used: number; limit: number } | null;
+}) {
   const [content, setContent] = useState(initial);
   const router = useRouter();
-  const { isLoading, isAuthenticated } = useConvexAuth();
-  const usage = useQuery(api.usage.mine, isAuthenticated ? {} : "skip");
-  const check = useAction(api.verify.run);
   const { busy, error, run } = useTask();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const result = await run(() => check({ content }));
-    if (result) router.push(`/result/${result.slug}`);
+    const slug = await run(() => unwrap(factCheckAction(content)));
+    if (slug) router.push(`/result/${slug}`);
   }
 
   const signIn = `/sign-in?redirect_url=${encodeURIComponent(
@@ -44,8 +48,8 @@ export function VerifyForm({ initial }: { initial: string }) {
         onChange={(e) => setContent(e.target.value)}
       />
       <div className="flex flex-wrap items-center gap-4">
-        {isAuthenticated || isLoading ? (
-          <Button type="submit" disabled={busy || isLoading || content.trim().length < 8}>
+        {usage ? (
+          <Button type="submit" disabled={busy || content.trim().length < 8}>
             {busy ? "Checking…" : "Check it"}
           </Button>
         ) : (

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { Page } from "@/components/layout/Page";
 import { OutletDirectory } from "@/components/OutletDirectory";
+import { getDb } from "@/db/client";
 import { getOutlets } from "@/lib/stories";
+import { followedOutlets } from "@/server/follows";
 
 // Rendered on request, so a build does not need the database.
 export const dynamic = "force-dynamic";
@@ -14,6 +17,11 @@ export const metadata: Metadata = {
 };
 
 export default async function SourcesPage() {
+  const { userId } = await auth();
+  const [outlets, followedIds] = await Promise.all([
+    getOutlets(),
+    userId ? followedOutlets(getDb(), userId) : [],
+  ]);
   return (
     <Page
       title="Sources"
@@ -27,7 +35,7 @@ export default async function SourcesPage() {
         </>
       }
     >
-      <OutletDirectory outlets={await getOutlets()} />
+      <OutletDirectory outlets={outlets} followedIds={followedIds} />
     </Page>
   );
 }

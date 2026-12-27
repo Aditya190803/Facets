@@ -1,6 +1,6 @@
-import { ConvexError } from "convex/values";
 import { describe, expect, it } from "vite-plus/test";
-import { OUTLET_SEED } from "../../convex/seedData";
+import { OUTLET_SEED } from "@/core/outletCatalogue";
+import { UserError } from "@/core/userError";
 import { countryLabel, sideCounts } from "@/lib/bias";
 import { errorMessage, plural, timeAgo } from "@/lib/format";
 import { clearReadingLog, readingLog, recordRead } from "@/lib/readingLog";
@@ -45,7 +45,7 @@ describe("timeAgo", () => {
 
 describe("errorMessage", () => {
   it("shows messages meant for readers and hides internal ones", () => {
-    expect(errorMessage(new ConvexError("Enter a longer topic."))).toBe("Enter a longer topic.");
+    expect(errorMessage(new UserError("Enter a longer topic."))).toBe("Enter a longer topic.");
     expect(errorMessage(new Error("ECONNREFUSED 10.0.0.1"))).not.toContain("ECONN");
   });
 });

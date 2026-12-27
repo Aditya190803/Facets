@@ -1,6 +1,5 @@
-import type { FunctionReturnType } from "convex/server";
-import type { api } from "../../convex/_generated/api";
+import type { storyBySlug } from "@/server/stories";
 
-export type { StoryCard } from "../../convex/lib/feed";
-export type Story = NonNullable<FunctionReturnType<typeof api.stories.getBySlug>>;
-export type Outlet = FunctionReturnType<typeof api.outlets.list>[number];
+export type { StoryCard } from "@/core/feed";
+export type { Outlet } from "@/server/outlets";
+export type Story = NonNullable<Awaited<ReturnType<typeof storyBySlug>>>;

@@ -1,17 +1,38 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAuth, UserButton } from "@clerk/nextjs";
-import { useConvexAuth, useQuery } from "convex/react";
 import { Bell, History, Settings } from "lucide-react";
-import { api } from "../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
+/** Window event sent after alerts are marked read, so the bell can catch up. */
+export const ALERTS_READ = "facets:alerts-read";
+
 function AlertsLink() {
-  const { isAuthenticated } = useConvexAuth();
-  const data = useQuery(api.alerts.listMine, isAuthenticated ? {} : "skip");
-  const unread = data?.unread ?? 0;
+  const [unread, setUnread] = useState(0);
+  // Checked on load and around visits to the alerts page, not on every navigation.
+  const onAlertsPage = usePathname() === "/following";
+  useEffect(() => {
+    const aborter = new AbortController();
+    const check = async () => {
+      try {
+        const res = await fetch("/api/alerts/unread", { signal: aborter.signal });
+        if (res.ok) setUnread(((await res.json()) as { unread: number }).unread);
+      } catch {
+        // The bell just shows no dot.
+      }
+    };
+    void check();
+    window.addEventListener(ALERTS_READ, check);
+    return () => {
+      aborter.abort();
+      window.removeEventListener(ALERTS_READ, check);
+    };
+  }, [onAlertsPage]);
+
   return (
     <Button variant="ghost" size="icon" asChild>
       <Link href="/following#alerts" aria-label={unread ? `Alerts, ${unread} unread` : "Alerts"}>

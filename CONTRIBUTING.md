@@ -4,7 +4,7 @@ Bug reports, outlet corrections and code are all welcome.
 
 ## Suggest an outlet or a rating
 
-Open an issue, or edit `convex/seedData.ts` in a pull request. Please include:
+Open an issue, or edit `src/core/outletCatalogue.ts` in a pull request. Please include:
 
 - a working public RSS feed, for a new outlet;
 - the outlet's country and owner; and

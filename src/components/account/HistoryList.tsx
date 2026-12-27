@@ -1,17 +1,11 @@
-"use client";
-
 import Link from "next/link";
-import { useConvexAuth, useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
-import { Loading } from "@/components/account/Following";
 import { EmptyState } from "@/components/layout/Page";
 import { timeAgo } from "@/lib/format";
 import { verdictOf } from "@/lib/verdict";
 
-export function HistoryList() {
-  const { isAuthenticated } = useConvexAuth();
-  const rows = useQuery(api.verifications.listMine, isAuthenticated ? { limit: 200 } : "skip");
-  if (!rows) return <Loading />;
+type Row = { id: number; slug: string; claim: string; veracity: string; createdAt: number };
+
+export function HistoryList({ rows }: { rows: Row[] }) {
   if (!rows.length) {
     return (
       <EmptyState title="No fact-checks yet">
