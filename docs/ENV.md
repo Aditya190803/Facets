@@ -4,6 +4,7 @@ Copy `.env.example` to `.env.local` for development. In production, the site rea
 Vercel, and the scheduled jobs read theirs from GitHub Actions.
 
 Anything named `NEXT_PUBLIC_` is visible to every visitor. Never put a secret in one.
+`src/core/publicEnv.test.ts` lists the names allowed to be public, and CI fails on any other.
 
 ## Website (Vercel)
 
